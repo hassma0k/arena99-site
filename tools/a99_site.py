@@ -114,11 +114,12 @@ def appcard(kind, lang):
 
 # Cairo draws a lone ز like a Latin "j" (and ر close to it). A lone ز/ر (a symbol such as ز for time) is drawn in
 # Amiri instead, from a 1 KB subset font (assets/site/amiri-zr.woff2, SIL OFL). Letters inside words are untouched.
-_AR = '\u0620-\u064A\u0640\u066E-\u06D3'
+_AR = '\u0610-\u061A\u0620-\u065F\u0670-\u06D3'  # letters, tatweel and harakat (a shadda before ز keeps it inside a word)
 _ZR = re.compile('(?<![' + _AR + '])([\u0631\u0632])(?![' + _AR + '])')
 
 
 def zr(t):
+    t = re.sub(r'<(t?span) class="am-zr">([\u0631\u0632])</\1>', r'\2', t)  # undo, then redo: idempotent
     out = []
     in_body = False; skip = 0; in_svgtext = False; last_tag = ''
     for part in re.split(r'(<[^>]+>)', t):
