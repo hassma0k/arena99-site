@@ -29,3 +29,7 @@ html{scroll-padding-top:104px}
 figure svg{direction:ltr}
 figure svg text{unicode-bidi:plaintext}
 figure svg text{paint-order:stroke fill;stroke:var(--bg,#fff);stroke-width:3px;stroke-linejoin:round}
+/* a lone ز or ر (a symbol, e.g. ز for time) in Amiri: Cairo draws it like a Latin "j" */
+@font-face{font-family:"A99 Amiri ZR";src:url(amiri-zr.woff2) format("woff2");unicode-range:U+0631-0632;font-display:block}
+.am-zr{font-family:"A99 Amiri ZR",Amiri,"Noto Naskh Arabic","Geeza Pro",serif;font-size:1.18em;line-height:1}
+svg .am-zr{font-size:1.15em}

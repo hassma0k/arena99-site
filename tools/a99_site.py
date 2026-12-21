@@ -63,7 +63,7 @@ def header(lang, R, alt, active):
 
 
 def head_extra(R, img, url):
-    return (f'<link rel="stylesheet" href="{R}assets/site/a99.css?v=20261221c">'
+    return (f'<link rel="stylesheet" href="{R}assets/site/a99.css?v=20261221d">'
             f'<meta property="og:url" content="{url}"><meta property="og:type" content="website">'
             f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}">')
@@ -112,9 +112,36 @@ def appcard(kind, lang):
             f'<small>{small}</small></aside>')
 
 
+# Cairo draws a lone ز like a Latin "j" (and ر close to it). A lone ز/ر (a symbol such as ز for time) is drawn in
+# Amiri instead, from a 1 KB subset font (assets/site/amiri-zr.woff2, SIL OFL). Letters inside words are untouched.
+_AR = '\u0620-\u064A\u0640\u066E-\u06D3'
+_ZR = re.compile('(?<![' + _AR + '])([\u0631\u0632])(?![' + _AR + '])')
+
+
+def zr(t):
+    out = []
+    in_body = False; skip = 0; in_svgtext = False; last_tag = ''
+    for part in re.split(r'(<[^>]+>)', t):
+        if part.startswith('<'):
+            tag = part.lower()
+            if tag.startswith('<body'): in_body = True
+            elif re.match(r'<(script|style|title)\b', tag): skip += 1
+            elif re.match(r'</(script|style|title)\b', tag): skip = max(0, skip - 1)
+            elif re.match(r'<text\b', tag): in_svgtext = True
+            elif tag.startswith('</text'): in_svgtext = False
+            out.append(part); last_tag = part
+            continue
+        if in_body and not skip and part and 'am-zr' not in last_tag:
+            w = '<tspan class="am-zr">' if in_svgtext else '<span class="am-zr">'
+            e = '</tspan>' if in_svgtext else '</span>'
+            part = _ZR.sub(lambda m: w + m.group(1) + e, part)
+        out.append(part)
+    return ''.join(out)
+
+
 def write(path, t):
     with open(path, 'w', encoding='utf-8') as f:
-        f.write(t)
+        f.write(zr(t))
 
 
 def common(t, lang, R, alt, active, img, url):
