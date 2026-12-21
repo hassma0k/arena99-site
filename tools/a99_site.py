@@ -79,14 +79,14 @@ APPCARD = {
     'unit': {
         'ar': ('بعد ما تقرأ الوحدة', 'تدرّب على أسئلتها في تطبيق ساحة 99',
                ['أسئلة مرتبة على وحدات كتبك، ولكل خيار خاطئ سببه',
-                'أخطاؤك ترجع لك حتى تتقنها',
-                'دقتك في كل مادة، ومهمة يومية من مستواك'],
-               'التحميل والتدريب مجانيان، والباقة اختيارية لمن يريد الحل الكامل لكل سؤال والمحاكاة الكاملة.'),
+                'مهمة يومية من مستواك، مجانًا',
+                'ومع الباقة: سجلّك وتقدّمك في كل مادة، وأخطاؤك ترجع لك حتى تتقنها'],
+               'التحميل والتدريب بلا حد مجانيان، والباقة اختيارية لمن يريد سجلّه وتقدّمه ودفتر أخطائه والحل الكامل.'),
         'en': ('Read the unit?', 'Practise its questions in the Arena 99 app',
                ['Questions sorted by the units of your books, with the reason behind every wrong option',
-                'Your mistakes come back until you master them',
-                'Your accuracy in each subject, and a daily mission from your level'],
-               'The download and practice are free. The pack is optional, for full solutions to every question and the full simulation.'),
+                'A daily mission from your level, free',
+                'With the pack: your record and progress in each subject, and your mistakes come back until you master them'],
+               'The download and unlimited practice are free. The pack is optional, for your record, progress, mistakes notebook and full solutions.'),
     },
     'laws': {
         'ar': ('احفظها، لا تقرأها فقط', 'بطاقات القوانين في تطبيق ساحة 99',
@@ -220,7 +220,7 @@ def do_topic(path):
     t = t.replace('لتجربة جولة كاملة، العب من المتصفح بدون تسجيل.', 'وللتدريب على أسئلة أكثر واختبار نفسك، حمّل تطبيق ساحة 99.')
     t = re.sub(r'<section class="cta"><h2>العب جولة من المتصفح</h2>.*?</section>',
                '<section class="cta"><h2>تدرّب واختبر نفسك في التطبيق</h2>'
-               '<p>أسئلة أكثر على كل وحدة، ولكل خيار خاطئ سببه، وأخطاؤك ترجع لك حتى تتقنها. على الآيفون والآيباد.</p>'
+               '<p>أسئلة أكثر على كل وحدة، ولكل خيار خاطئ سببه، والتدريب بلا حد مجاني. ومع الباقة ترجع لك أخطاؤك حتى تتقنها. على الآيفون والآيباد.</p>'
                f'<div class="btns"><a class="btn p a99-get" href="{APP}">حمّل تطبيق ساحة 99</a>'
                '<a class="btn s" href="../lessons/index.ar.html">ادرس الدروس مجانًا</a></div></section>', t, count=1, flags=re.S)
     # topic pages keep their own og image (made for them); restore it if it differed
