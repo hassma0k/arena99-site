@@ -129,6 +129,8 @@ def common(t, lang, R, alt, active, img, url):
     t = t.replace('a99-get a99-get', 'a99-get')
     t = t.replace('اختبر نفسك في هذا الدرس · مجانًا', 'اختبر نفسك في هذا الدرس في التطبيق')
     t = t.replace('Test yourself on this lesson · free', 'Test yourself on this lesson in the app')
+    # one call to action per lesson (his words, 21 Dec): keep the test button, drop the second "practise" line
+    t = re.sub(r'<a class="cta2[^"]*" href="' + re.escape(APP) + r'">(?:تدرّب على هذا الدرس في التطبيق|Practise this lesson in the app)</a>', '', t)
     return t
 
 
