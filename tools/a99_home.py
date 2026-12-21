@@ -178,7 +178,7 @@ def build(units, header, BASE, APP, OGV, T, ICON):
 <meta name="apple-itunes-app" content="app-id=6809119944">
 <link rel="icon" href="assets/landing/icon-180.png"><link rel="apple-touch-icon" href="assets/landing/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site/a99.css">
+<link rel="stylesheet" href="assets/site/a99.css?v=20261221b">
 <style>{CSS}</style></head>
 <body>{hdr}<main class="w">
 <section class="hero"><span class="kick">{x['kick']}</span><h1>{x['h1']}</h1><p class="lead">{x['lead']}</p>
