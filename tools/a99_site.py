@@ -63,7 +63,7 @@ def header(lang, R, alt, active):
 
 
 def head_extra(R, img, url):
-    return (f'<link rel="stylesheet" href="{R}assets/site/a99.css?v=20261221b">'
+    return (f'<link rel="stylesheet" href="{R}assets/site/a99.css?v=20261221c">'
             f'<meta property="og:url" content="{url}"><meta property="og:type" content="website">'
             f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}">')

@@ -28,3 +28,4 @@ html{scroll-padding-top:104px}
    while each label still reads in its own direction (same rule as the app). */
 figure svg{direction:ltr}
 figure svg text{unicode-bidi:plaintext}
+figure svg text{paint-order:stroke fill;stroke:var(--bg,#fff);stroke-width:3px;stroke-linejoin:round}
