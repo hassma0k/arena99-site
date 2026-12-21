@@ -67,7 +67,7 @@ TX = {
   units='وحدة', lessons='درسًا', all='كل وحدات {s}',
   how_h='كيف تذاكر هنا', how=[
    ('اقرأ الدرس', 'كل درس يبدأ بالفكرة، ثم القانون ومعنى كل رمز ووحدته، ثم أمثلة محلولة خطوة بخطوة.'),
-   ('اختبر نفسك', 'في آخر كل درس أسئلة قصيرة مجانية تعرف منها هل فهمت، وأين أخطاؤك الشائعة.'),
+   ('اختبر نفسك في التطبيق', 'بعد الدرس تدرّب على أسئلته في تطبيق ساحة 99: لكل خيار خاطئ سببه، وأخطاؤك ترجع لك حتى تتقنها.'),
    ('راجع القوانين', 'قبل الاختبار افتح أوراق القوانين: كل قانون في سطر، ومعه رابط لشرحه.')],
   laws_h='أوراق القوانين: 666 قانونًا في صفحة', laws_sub='مرتبة حسب المادة والوحدة. اطبعها أو احفظها PDF.',
   laws_ex=[('الفيزياء · قوانين نيوتن', 'القوة المحصلة = الكتلة × التسارع'),
@@ -76,21 +76,22 @@ TX = {
   laws_b='افتح أوراق القوانين',
   topics_h='أسئلة رياضيات محلولة حسب الموضوع', topics_p='احتمالات، اشتقاق، نهايات، مثلثات وغيرها: أسئلة بإجاباتها وحل خطوة بخطوة.', topics_b='تصفّح المواضيع',
   app_k='الخطوة التالية', app_h='قرأت الدرس؟ تدرّب عليه في تطبيق ساحة 99',
-  app_sub='الموقع للمذاكرة، والتطبيق للتدريب ومتابعة مستواك:',
+  app_sub='الموقع للمذاكرة، والأسئلة والاختبارات في التطبيق:',
   app_li=['اعرف مستواك من 4 أسئلة، وخذ مهمة يومية من مستواك إلى هدفك',
           '2,536 سؤالًا أصليًا مرتبة على وحدات كتبك، ولكل خيار خاطئ سببه',
           'أخطاؤك تُحفظ وترجع لك حتى تتقنها',
           'دقتك في كل مادة، وتقدير لدرجتك من إجاباتك (ليس درجة رسمية)',
           'بطاقات القوانين، ومختبر تفاعلي، واختبار محاكٍ بأقسامه'],
   app_note='التدريب في التطبيق مجاني دائمًا. وفيه باقة اختيارية لمن يريد المحاكاة الكاملة والحلول الكاملة بلا حد.',
-  app_b1='حمّل التطبيق للآيفون', app_b2='على أندرويد؟ افتحه من المتصفح',
+  app_b1='حمّل التطبيق', app_b2='على الآيفون والآيباد',
   share_h='شارك الموقع مع دفعتك', share_p='كل ما في الموقع مجاني. أرسل الرابط لمجموعة الصف.',
   share_b='أرسل عبر واتساب',
   share_text='دروس وقوانين التحصيلي العلمي مجانًا، مرتبة على وحدات الكتب: ',
   faq_h='أسئلة شائعة', faq=[
-   ('هل الموقع مجاني؟', 'نعم، كل الدروس والقوانين والأسئلة المحلولة مجانية وبلا تسجيل.'),
+   ('هل الموقع مجاني؟', 'نعم، كل الدروس والقوانين والأمثلة المحلولة مجانية وبلا تسجيل.'),
+   ('أين أختبر نفسي؟', 'الأسئلة والاختبارات في تطبيق ساحة 99 على الآيفون والآيباد، والتدريب فيه مجاني دائمًا.'),
    ('هل الدروس على منهج كتبي؟', 'مرتبة على وحدات كتب الفيزياء والكيمياء والأحياء والرياضيات للمرحلة الثانوية، وتحت كل وحدة اسم الكتاب.'),
-   ('هل الأسئلة من اختبار قياس؟', 'لا. الأسئلة أصلية من إعداد ساحة 99، وساحة 99 مستقل غير تابع لأي جهة رسمية.'),
+   ('هل أسئلة التطبيق من اختبار قياس؟', 'لا. الأسئلة أصلية من إعداد ساحة 99، وساحة 99 مستقل غير تابع لأي جهة رسمية.'),
    ('وجدت خطأ، كيف أبلغ عنه؟', 'راسلنا من صفحة الدعم، ونصلحه.')],
   foot_links=[('الدروس', 'lessons/index.ar.html'), ('أوراق القوانين', 'lessons/ar/laws.html'), ('الدعم', 'support.html'), ('الخصوصية', 'privacy.html'), ('الشروط', 'terms.html'), ('حذف الحساب', 'delete-account.html')],
   foot='ساحة 99 · تدريب مستقل غير تابع لأي جهة رسمية'),
@@ -106,7 +107,7 @@ TX = {
   units='units', lessons='lessons', all='All {s} units',
   how_h='How to study here', how=[
    ('Read the lesson', 'Each lesson starts with the idea, then the law with every symbol and unit, then step-by-step worked examples.'),
-   ('Test yourself', 'Every lesson ends with short free questions, so you see whether you understood it and where the usual traps are.'),
+   ('Test yourself in the app', 'After the lesson, practise its questions in the Arena 99 app: every wrong option has its reason, and your mistakes come back until you master them.'),
    ('Review the laws', 'Before the test, open the formula sheets: one law per line, each linked to its lesson.')],
   laws_h='Formula sheets: 666 laws on one page', laws_sub='Sorted by subject and unit. Print them or save them as a PDF.',
   laws_ex=[('Physics · Newton\u2019s laws', 'ΣF = m a'),
@@ -115,21 +116,22 @@ TX = {
   laws_b='Open the formula sheets',
   topics_h='Solved maths questions by topic', topics_p='Probability, derivatives, limits, trigonometry and more: questions with answers and step-by-step solutions (in Arabic).', topics_b='Browse the topics',
   app_k='Next step', app_h='Read the lesson? Practise it in the Arena 99 app',
-  app_sub='The site is for studying; the app is for practice and tracking your level:',
+  app_sub='The site is for studying; practice questions and tests are in the app:',
   app_li=['Find your level in 4 questions, then get a daily mission from your level to your goal',
           '2,536 original questions sorted by the units of your books, with the reason behind every wrong option',
           'Your mistakes are saved and come back until you master them',
           'Your accuracy in each subject, and a score estimate from your answers (not an official score)',
           'Formula cards, an interactive lab and a full practice test in sections'],
   app_note='Practice in the app is always free. An optional pack adds the full practice test and unlimited full solutions.',
-  app_b1='Get the iPhone app', app_b2='On Android? Open it in your browser',
+  app_b1='Get the app', app_b2='For iPhone and iPad',
   share_h='Share the site with your class', share_p='Everything on the site is free. Send the link to your class group.',
   share_b='Send on WhatsApp',
   share_text='Free Tahsili science lessons and formula sheets, sorted by the units of the books: ',
   faq_h='Questions', faq=[
-   ('Is the site free?', 'Yes. Every lesson, law and solved question is free, with no sign-up.'),
+   ('Is the site free?', 'Yes. Every lesson, law and worked example is free, with no sign-up.'),
+   ('Where do I test myself?', 'Practice questions and tests are in the Arena 99 app for iPhone and iPad, and practice there is always free.'),
    ('Does it follow my books?', 'Lessons are sorted by the units of the secondary physics, chemistry, biology and maths books, and each unit shows its book.'),
-   ('Are the questions from the official test?', 'No. The questions are original, written by Arena 99. Arena 99 is independent and not affiliated with any official body.'),
+   ('Are the app\u2019s questions from the official test?', 'No. The questions are original, written by Arena 99. Arena 99 is independent and not affiliated with any official body.'),
    ('Found a mistake?', 'Tell us from the support page and we will fix it.')],
   foot_links=[('Lessons', 'lessons/index.en.html'), ('Formula sheets', 'lessons/en/laws.html'), ('Support', 'support.html'), ('Privacy', 'privacy.html'), ('Terms', 'terms.html'), ('Delete account', 'delete-account.html')],
   foot='Arena 99 · independent practice, not affiliated with any official body'),
@@ -176,7 +178,7 @@ def build(units, header, BASE, APP, OGV, T, ICON):
 <meta name="apple-itunes-app" content="app-id=6809119944">
 <link rel="icon" href="assets/landing/icon-180.png"><link rel="apple-touch-icon" href="assets/landing/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site/a99.css"><script defer src="assets/site/a99.js"></script>
+<link rel="stylesheet" href="assets/site/a99.css">
 <style>{CSS}</style></head>
 <body>{hdr}<main class="w">
 <section class="hero"><span class="kick">{x['kick']}</span><h1>{x['h1']}</h1><p class="lead">{x['lead']}</p>
@@ -186,9 +188,8 @@ def build(units, header, BASE, APP, OGV, T, ICON):
 <h2>{x['how_h']}</h2><div class="steps">{how}</div>
 <h2>{x['laws_h']}</h2><p class="h2sub">{x['laws_sub']}</p><div class="laws">{lex}</div>
 <div class="btns" style="margin-top:12px"><a class="b p" href="lessons/{lang}/laws.html">{x['laws_b']}</a></div>
-<div class="band"><h2 style="margin-top:0">{x['topics_h']}</h2><p class="h2sub">{x['topics_p']}</p><a class="b s" href="topics/index.html">{x['topics_b']}</a></div>
 <section class="band app" id="app"><span class="kick">{x['app_k']}</span><h2 style="margin-top:8px">{x['app_h']}</h2><p class="h2sub" style="margin:0">{x['app_sub']}</p><ul>{lis}</ul>
-<div class="btns"><a class="b p" href="{APP}">{x['app_b1']}</a><a class="b s" href="app/?src=site-home">{x['app_b2']}</a></div><p class="note">{x['app_note']}</p></section>
+<div class="btns"><a class="b p" href="{APP}">{x['app_b1']}</a><span class="note" style="align-self:center">{x['app_b2']}</span></div><p class="note">{x['app_note']}</p></section>
 <div class="band"><h2 style="margin-top:0">{x['share_h']}</h2><p class="h2sub">{x['share_p']}</p><a class="b s" href="{share}">{x['share_b']}</a></div>
 <section class="faq"><h2>{x['faq_h']}</h2>{faq}</section>
 <footer>{foot}<br>{x['foot']}</footer>

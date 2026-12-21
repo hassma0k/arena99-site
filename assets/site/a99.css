@@ -24,3 +24,7 @@ html{scroll-padding-top:104px}
 .a99app small{display:block;margin-top:8px;color:var(--h-mute);font-size:12.5px}
 .a99crumb{font-size:13px;color:var(--h-mute);margin:10px 0 2px}.a99crumb a{color:var(--h-mute)}
 .a99chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.a99chips a{border:1px solid var(--h-line);border-radius:999px;padding:4px 13px;text-decoration:none;font-weight:800;font-size:14px;color:var(--h-ink);background:var(--h-card)}
+/* Figures: labels are placed with left-to-right anchors (start = left). Keep that on Arabic pages,
+   while each label still reads in its own direction (same rule as the app). */
+figure svg{direction:ltr}
+figure svg text{unicode-bidi:plaintext}

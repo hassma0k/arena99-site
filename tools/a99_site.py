@@ -50,8 +50,7 @@ def header(lang, R, alt, active):
     t = T[lang]
     items = [('home', f'{R}index.html' if lang == 'ar' else f'{R}index.en.html', t['home']),
              ('lessons', f'{R}lessons/index.{lang}.html', t['lessons']),
-             ('laws', f'{R}lessons/{lang}/laws.html', t['laws']),
-             ('topics', f'{R}topics/index.html', t['topics'])]
+             ('laws', f'{R}lessons/{lang}/laws.html', t['laws'])]
     nav = ''.join(f'<a href="{h}"{" aria-current=page" if k == active else ""}>{x}</a>' for k, h, x in items)
     home = items[0][1]
     alt_label = 'English' if lang == 'ar' else 'العربية'
@@ -59,12 +58,12 @@ def header(lang, R, alt, active):
             f'<a class="a99h-brand" href="{home}">{ICON}<span>{t["brand"]}</span></a>'
             f'<nav class="a99h-nav" aria-label="{t["home"]}">{nav}</nav>'
             f'<a class="a99h-lang" href="{alt}" hreflang="{"en" if lang == "ar" else "ar"}" aria-label="{alt_label}">{t["other"]}</a>'
-            f'<a class="a99h-get a99-get" href="{APP}" data-android="{t["get_android"]}">{t["get"]}</a>'
+            f'<a class="a99h-get a99-get" href="{APP}">{t["get"]}</a>'
             f'</div></header>')
 
 
 def head_extra(R, img, url):
-    return (f'<link rel="stylesheet" href="{R}assets/site/a99.css"><script defer src="{R}assets/site/a99.js"></script>'
+    return (f'<link rel="stylesheet" href="{R}assets/site/a99.css">'
             f'<meta property="og:url" content="{url}"><meta property="og:type" content="website">'
             f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}">')
@@ -109,7 +108,7 @@ def appcard(kind, lang):
     t = T[lang]
     lis = ''.join(f'<li>{x}</li>' for x in items)
     return (f'<aside class="a99app"><span class="k">{k}</span><h3>{h}</h3><ul>{lis}</ul>'
-            f'<a class="a99app-btn a99-get" href="{APP}" data-android="{t["get_android"]}">{t["get"]}</a>'
+            f'<a class="a99app-btn a99-get" href="{APP}">{t["get"]}</a>'
             f'<small>{small}</small></aside>')
 
 
@@ -124,10 +123,12 @@ def common(t, lang, R, alt, active, img, url):
     t = set_og_image(t, img)
     t = t.replace('</head>', mark('head', head_extra(R, img, url)) + '</head>', 1)
     t = re.sub(r'<body([^>]*)>', lambda m: f'<body{m.group(1)}>' + mark('header', header(lang, R, alt, active)), t, count=1)
-    # every App Store link inside the content follows the Android rule too
-    t = re.sub(r'<a class="(cta2?)" href="' + re.escape(APP) + '"',
-               lambda m: f'<a class="{m.group(1)} a99-get" href="{APP}" data-android="{T[lang]["get_android"]}"', t)
+    # the site is for studying; tests live in the app (his rule, 21 Dec): drop any old Android web-app hook
+    t = re.sub(r' data-android="[^"]*"', '', t)
+    t = re.sub(r'<a class="(cta2?)" href="' + re.escape(APP) + '"', lambda m: f'<a class="{m.group(1)} a99-get" href="{APP}"', t)
     t = t.replace('a99-get a99-get', 'a99-get')
+    t = t.replace('اختبر نفسك في هذا الدرس · مجانًا', 'اختبر نفسك في هذا الدرس في التطبيق')
+    t = t.replace('Test yourself on this lesson · free', 'Test yourself on this lesson in the app')
     return t
 
 
@@ -179,7 +180,16 @@ def do_topic(path):
     t = open(path, encoding='utf-8').read()
     name = os.path.basename(path)
     img = f'{BASE}/topics/og.jpg'
-    t = common(t, 'ar', '../', '../lessons/index.en.html', 'topics', img, f'{BASE}/topics/{name}')
+    t = common(t, 'ar', '../', '../lessons/index.en.html', '', img, f'{BASE}/topics/{name}')
+    # multiple-choice practice is app-only: the page stays reachable for old links but leaves search and the menu
+    t = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex,follow">', t, count=1)
+    t = t.replace('، ثم العب جولة مجانًا من المتصفح أو من الآيفون.', '، والمزيد من التدريب في تطبيق ساحة 99.')
+    t = t.replace('لتجربة جولة كاملة، العب من المتصفح بدون تسجيل.', 'وللتدريب على أسئلة أكثر واختبار نفسك، حمّل تطبيق ساحة 99.')
+    t = re.sub(r'<section class="cta"><h2>العب جولة من المتصفح</h2>.*?</section>',
+               '<section class="cta"><h2>تدرّب واختبر نفسك في التطبيق</h2>'
+               '<p>أسئلة أكثر على كل وحدة، ولكل خيار خاطئ سببه، وأخطاؤك ترجع لك حتى تتقنها. على الآيفون والآيباد.</p>'
+               f'<div class="btns"><a class="btn p a99-get" href="{APP}">حمّل تطبيق ساحة 99</a>'
+               '<a class="btn s" href="../lessons/index.ar.html">ادرس الدروس مجانًا</a></div></section>', t, count=1, flags=re.S)
     # topic pages keep their own og image (made for them); restore it if it differed
     t = re.sub(r'<p class="crumbs"><a href="\.\./index\.html">ساحة 99</a>', '<p class="crumbs"><a href="../index.html">الرئيسية</a>', t, count=1)
     write(path, t)

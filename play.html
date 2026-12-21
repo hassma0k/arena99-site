@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ساحة 99 — تقدر تغلبني؟</title>
-<meta name="description" content="صديقك يتحداك في 5 مسائل رياضيات — نفس الأسئلة، 60 ثانية لكل مسألة. العبها من المتصفح مباشرة، مجانًا وبدون تحميل، وشوف مين فاز في لوحة التحدي.">
+<meta name="description" content="صديقك يتحداك في 5 مسائل رياضيات — نفس الأسئلة، 60 ثانية لكل مسألة. العبها في تطبيق ساحة 99، وشوف مين فاز في لوحة التحدي.">
 <meta name="theme-color" content="#FBF7EF">
 <!-- link previews (WhatsApp, Telegram, Snapchat, X, iMessage) — crawlers don't run JS, so these are static -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ساحة 99">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:title" content="تقدر تغلبني؟ 5 مسائل، 60 ثانية لكل مسألة — ساحة 99">
-<meta property="og:description" content="نفس الأسئلة الخمسة — العبها من المتصفح مباشرة، مجانًا وبدون تحميل، وشوف مين فاز في لوحة التحدي.">
+<meta property="og:description" content="نفس الأسئلة الخمسة — العبها في تطبيق ساحة 99، وشوف مين فاز في لوحة التحدي.">
 <meta property="og:image" content="https://hassma0k.github.io/arena99-site/og-duel-2026-10.jpg">
 <meta property="og:image:secure_url" content="https://hassma0k.github.io/arena99-site/og-duel-2026-10.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="ساحة 99 — تقدر تغلبني؟ 5 مسائل رياضيات، 60 ثانية لكل مسألة">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="تقدر تغلبني؟ 5 مسائل، 60 ثانية لكل مسألة — ساحة 99">
-<meta name="twitter:description" content="نفس الأسئلة الخمسة — من المتصفح، مجانًا وبدون تحميل.">
+<meta name="twitter:description" content="نفس الأسئلة الخمسة — في تطبيق ساحة 99.">
 <meta name="twitter:image" content="https://hassma0k.github.io/arena99-site/og-duel-2026-10.jpg">
 <style>
 :root{--bg:#FBF7EF;--panel:#FFFFFF;--line:#E7E0D2;--ink:#0F2A2E;--muted:#3F4A4C;--soft:#5B6466;--teal:#0F766E;--on:#FFFFFF}
@@ -74,7 +74,7 @@ var play='https://play.google.com/store/apps/details?id=com.alhassanmu.arena99';
 var PLAY_LIVE=false;
 var appStore='https://apps.apple.com/sa/app/id6809119944';
 var web=location.href.replace(/play\.html.*$/,'')+'app/';
-var androidFallback=PLAY_LIVE?play:web; // where intent:// goes when the app is not installed
+var androidFallback=PLAY_LIVE?play:appStore; // the site no longer runs the game in the browser (21 Dec 2026) // where intent:// goes when the app is not installed
 // 2.3.2: the public Supabase endpoint (anon key — the same one the browser game ships; Row Level Security protects the data)
 var SB='https://amhperczhefponbuspyi.supabase.co',SBK='sb_publishable_xW4HFA9F9IZvp9H5PJNWOQ_sTjM9uzV';
 function $(id){return document.getElementById(id);}
@@ -106,18 +106,16 @@ function showChallenge(code){
     $('h').textContent=name+' يتحداك · '+score;
     drawGrid(cells);
   }catch(e){$('h').textContent='تحدي 60 ثانية';}
-  $('p').innerHTML='نفس الأسئلة الخمسة · 60 ثانية لكل مسألة<br>تلعبها من المتصفح مباشرة — بدون تحميل ولا تسجيل';
+  $('p').innerHTML='نفس الأسئلة الخمسة · 60 ثانية لكل مسألة<br>العب التحدي في تطبيق ساحة 99';
   var nick=$('nick');nick.value=defaultNick();
-  $('lobby').hidden=false;
   var go=function(){var n=(nick.value||'').trim().slice(0,20);if(n.length<2)n=defaultNick();return web+'?go=round&r='+encodeURIComponent(code)+kq+'&n='+encodeURIComponent(n);};
   var o=$('open');o.href=go();
   nick.addEventListener('input',function(){o.href=go();});
   o.addEventListener('click',function(){o.href=go();});
   if(k){$('kv').textContent=k;$('kc').hidden=false;}
   var st=$('store');st.hidden=false;
-  if(ios){st.textContent='عندي التطبيق — افتحه فيه';st.href='arena99://round?r='+encodeURIComponent(code)+kq;}
-  else if(android){st.textContent='عندي التطبيق — افتحه فيه';st.href='intent://round?r='+encodeURIComponent(code)+kq+'#Intent;scheme=arena99;package=com.alhassanmu.arena99;S.browser_fallback_url='+encodeURIComponent(go())+';end';}
-  else st.hidden=true;
+  if(ios){st.textContent='عندي التطبيق — افتحه فيه';st.href='arena99://round?r='+encodeURIComponent(code)+kq;var o2=$('open2');o2.textContent='ما عندك التطبيق؟ حمّله';o2.href=appStore;o2.hidden=false;}
+  else{st.textContent='حمّل التطبيق (آيفون وآيباد)';st.href=appStore;}
   // who is already on the board (nicknames + scores only)
   if(k&&SB.indexOf('http')===0)rpc('challenge_summaries',{p_keys:[k],p_device:deviceId()}).then(function(rows){
     var x=rows&&rows[0];if(!x||!x.players||x.players<2)return;
@@ -130,20 +128,18 @@ if(ref&&!r&&!k){
   $('h').textContent='صديقك دعاك إلى ساحة 99';
   var g0=$('grid');g0.textContent=ref;g0.style.font='900 26px ui-monospace,Menlo,monospace';g0.style.letterSpacing='8px';g0.hidden=false;
   $('p').innerHTML='اكتب كود الدعوة هذا عند إنشاء حسابك<br>رياضيات التحصيلي في جولات 60 ثانية — مجانًا';
-  var o0=$('open2');o0.textContent='جرّب الآن من المتصفح';o0.href=web+'?ref='+ref;o0.hidden=false;
+  
   var st0=$('store');if(android){if(PLAY_LIVE){st0.textContent='حمّل التطبيق من Google Play';st0.href=play;}else androidSoon();}else{st0.textContent='حمّل التطبيق من App Store';st0.href=ios?('arena99://invite?ref='+ref):appStore;}
   if(ios){st0.addEventListener('click',function(){setTimeout(function(){if(!document.hidden)location.href=appStore;},1400);});}
 }else if(r){
-  if(k&&playedHere(k))location.replace(web+'#/challenges/'+k);
-  else showChallenge(r);
+  showChallenge(r);
 }else if(k){
   // 2.3.2 short link (…/c/?K7Q2MX → play.html?k=K7Q2MX): played here before → the board; else fetch the run behind the key
-  if(playedHere(k))location.replace(web+'#/challenges/'+k);
-  else{
+  {
     $('h').textContent='تحدي 60 ثانية';$('p').textContent='نجهّز التحدي…';$('store').hidden=true;
     rpc('challenge_get',{p_k:k}).then(function(code){
       if(typeof code==='string'&&code.length>10)showChallenge(code);
-      else{$('h').textContent='ما لقينا هالكود';$('p').textContent='اطلب الرابط الكامل من صديقك، أو العب جولة جديدة.';var o3=$('open2');o3.textContent='العب جولة من المتصفح';o3.href=web;o3.hidden=false;$('store').hidden=false;}
+      else{$('h').textContent='ما لقينا هالكود';$('p').textContent='اطلب الرابط الكامل من صديقك، أو العب جولة جديدة.';$('store').hidden=false;}
     }).catch(function(){
       $('h').textContent='تعذّر فتح التحدي';$('p').textContent='تأكد من الاتصال وحاول مرة ثانية.';
       var o4=$('open2');o4.textContent='حاول مرة ثانية';o4.href=location.href;o4.hidden=false;
