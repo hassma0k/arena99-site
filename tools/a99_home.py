@@ -1,153 +1,178 @@
-"""Home pages for the Arena 99 study site: index.html (Arabic) and index.en.html (English).
-Called by tools/a99_site.py. Every app claim here matches the 3.2 App Store description."""
-import html as H
+"""Home pages of the Arena 99 site: index.html (Arabic) and index.en.html (English).
+Called by tools/a99_site.py. Every app claim here matches the 3.3 app and its App Store description:
+no prices, no exam dates, no "always free".
 
+App pictures: python3 tools/a99_shots.py <folder with iphone-ar-mission.png ...> writes assets/landing/app33-*.webp."""
+import html as H
+import os
+import urllib.parse
+
+HOME_OG = '2026-12-33'  # version of og-home-<lang>-*.jpg (tools/a99_og.mjs)
 ORDER = ['phys', 'chem', 'bio', 'math']
 NAMES = {'phys': ('الفيزياء', 'Physics'), 'chem': ('الكيمياء', 'Chemistry'),
          'bio': ('الأحياء', 'Biology'), 'math': ('الرياضيات', 'Mathematics')}
-COLORS = {'phys': '#0F766E', 'chem': '#1D4ED8', 'bio': '#15803D', 'math': '#A64B08'}
 
 CSS = """
-:root{--bg:#F5F3EE;--surface:#FBFAF7;--surface2:#ECE9E2;--line:#DDD8CE;--ink:#1C1917;--ink2:#44403C;--muted:#6B645D;--teal:#0F766E;--soft:#E2EEE9;--amber:#A64B08;--amberSoft:#F6EADF}
-@media (prefers-color-scheme:dark){:root{--bg:#121413;--surface:#1A1D1C;--surface2:#222625;--line:#2E3432;--ink:#ECE8E1;--ink2:#D4D0C8;--muted:#A3ACA9;--teal:#5BBDAD;--soft:#1C2E2B;--amber:#E0A86A;--amberSoft:#2E241A}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+:root{--bg:#F5F3EE;--surface:#FBFAF7;--line:#DDD8CE;--ink:#1C1917;--ink2:#44403C;--muted:#6B645D;--teal:#0F766E;--soft:#E2EEE9}
+@media (prefers-color-scheme:dark){:root{--bg:#121413;--surface:#1A1D1C;--line:#2E3432;--ink:#ECE8E1;--ink2:#D4D0C8;--muted:#A3ACA9;--teal:#5BBDAD;--soft:#1C2E2B}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.75 Cairo,"Geeza Pro","SF Arabic",system-ui,sans-serif}
 [lang=en] body{line-height:1.6}
 a{color:var(--teal)}
 .w{max-width:980px;margin:0 auto;padding:0 16px}
-.hero{padding:26px 0 8px}
+.hero{padding:22px 0 6px;display:grid;gap:22px;justify-items:center}
+.htx{width:100%}
 .kick{display:inline-block;background:var(--soft);color:var(--teal);font-weight:800;font-size:13.5px;border-radius:999px;padding:2px 12px}
-h1{font-size:32px;line-height:1.3;margin:12px 0 8px;font-weight:900;letter-spacing:-.2px}
-.lead{font-size:17px;color:var(--ink2);margin:0 0 16px;max-width:640px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
-.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:12px 18px;font-weight:900;text-decoration:none;font-size:16px}
-.b.p{background:var(--teal);color:#fff}.b.s{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+h1{font-size:33px;line-height:1.35;margin:12px 0 8px;font-weight:900;text-wrap:balance}
+.lead{font-size:17.5px;color:var(--ink2);margin:0 0 18px;max-width:560px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:16px;padding:12px 24px;font-weight:900;text-decoration:none;font-size:17.5px;min-height:54px}
+.b.p{background:var(--teal);color:#fff}.b.s{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:16px;min-height:48px;padding:9px 18px}
+.b svg{width:21px;height:21px;fill:currentColor;flex:none;margin-top:-3px}
 @media (prefers-color-scheme:dark){.b.p{color:#0B1F1C}}
+.under{margin:9px 0 0;color:var(--muted);font-size:14.5px;font-weight:700}
+.site{margin:16px 0 0;font-size:15.5px;font-weight:700}
+.ph{display:block;width:100%;height:auto;aspect-ratio:540/1174;border-radius:30px;border:7px solid #1C1917;background:#F5F3EE}
+@media (prefers-color-scheme:dark){.ph{border-color:#3A403E}}
+.hero .ph{width:232px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 6px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
-.stat b{display:block;font-size:22px;font-weight:900;color:var(--teal);line-height:1.2}.stat span{font-size:13px;color:var(--muted);font-weight:700}
-h2{font-size:23px;line-height:1.35;margin:34px 0 6px;font-weight:900}
-.h2sub{color:var(--muted);margin:0 0 14px;font-size:15px}
-.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.sj{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;border-top:5px solid var(--c)}
-.sj h3{margin:0;font-size:20px}.sj h3 a{color:var(--ink);text-decoration:none}
-.sj .n{color:var(--muted);font-size:13.5px;font-weight:700;margin:2px 0 8px}
-.sj ul{list-style:none;margin:0 0 10px;padding:0}.sj li{margin:0}
-.sj li a{display:block;padding:6px 0;border-top:1px solid var(--line);color:var(--ink2);text-decoration:none;font-weight:700;font-size:15px}
-.sj li a::after{content:" ★";color:var(--amber);font-size:12px}
-.sj .all{font-weight:800;text-decoration:none;font-size:14.5px}
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;counter-reset:s}
-.st{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;counter-increment:s}
-.st::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:15px;background:var(--soft);color:var(--teal);font-weight:900;margin-bottom:6px}
-.st h3{margin:0 0 4px;font-size:18px}.st p{margin:0;color:var(--ink2);font-size:15px}
-.laws{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:stretch}
-.lcard{background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--teal);border-radius:14px;padding:12px 14px}
-.lcard small{display:block;color:var(--muted);font-weight:800;font-size:12.5px}.lcard div{font-size:18px;font-weight:800;margin-top:2px}
-.band{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin-top:14px}
-.app{background:var(--soft);border-color:transparent}
-.app ul{margin:8px 0 14px;padding-inline-start:20px}.app li{margin:3px 0}
-.app .note{color:var(--ink2);font-size:14.5px;margin:10px 0 0}
-.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
-.faq summary{cursor:pointer;font-weight:800;list-style:none}.faq summary::-webkit-details-marker{display:none}
-.faq p{margin:8px 0 0;color:var(--ink2);font-size:15.5px}
-footer{color:var(--muted);font-size:13.5px;text-align:center;margin:40px 0 30px;line-height:2}footer a{color:var(--muted)}
-@media (max-width:420px){h1{font-size:27px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.b{flex:1 1 100%}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:900;color:var(--teal);line-height:1.3}.stat span{font-size:13px;color:var(--muted);font-weight:700;display:block;line-height:1.5}
+h2{font-size:24px;line-height:1.4;margin:42px 0 6px;font-weight:900;text-wrap:balance}
+.h2sub{color:var(--muted);margin:0 0 16px;font-size:15.5px;max-width:640px}
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(218px,74%);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:2px 16px 12px}
+.shot{margin:0;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;text-align:center}
+.shot .ph{max-width:226px}
+.shot figcaption{order:-1;margin-bottom:12px;min-height:82px}.shot b{display:block;font-size:17.5px;font-weight:900;line-height:1.5}.shot span{display:block;color:var(--ink2);font-size:15px;line-height:1.6}
+.two{display:grid;gap:12px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:900}
+.card ul{list-style:none;margin:0;padding:0}.card li{position:relative;padding:6px 0;padding-inline-start:27px;font-size:15.5px;line-height:1.65;border-top:1px solid var(--line)}.card li:first-child{border-top:0}
+.card li::before{content:"";position:absolute;inset-inline-start:4px;top:12px;width:7px;height:12px;border:solid var(--teal);border-width:0 2.6px 2.6px 0;transform:rotate(42deg)}
+.card p{margin:0;color:var(--ink2);font-size:15.5px}
+.free{border:2px solid var(--teal)}
+.fx{text-align:center}.fx small{display:block;font-size:14.5px;font-weight:800;color:var(--muted)}
+.fx .e{font-size:23px;font-weight:800;line-height:1.7;margin:4px 0 0}.fx .e+.e{font-size:18px;color:var(--ink2);margin:0}
+.fx .la{font-family:"Times New Roman",Times,serif;font-weight:500}
+.fx .e sub{font-size:.62em;line-height:0}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.sj{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.sj h3{margin:0;font-size:19px;font-weight:900}.sj h3 a{color:var(--ink);text-decoration:none}
+.sj .n{color:var(--muted);font-size:13.5px;font-weight:700;margin:0 0 6px}
+.sj ul{list-style:none;margin:0 0 6px;padding:0}
+.sj li a{display:block;padding:7px 0;border-top:1px solid var(--line);color:var(--ink2);text-decoration:none;font-weight:700;font-size:15px}
+.sj .all{font-weight:800;text-decoration:none;font-size:14.5px;display:inline-block;padding:4px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;justify-content:space-between;margin-top:12px}.row div{flex:1 1 260px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:8px 0}
+.faq summary{cursor:pointer;font-weight:800;list-style:none;padding:12px 16px}.faq summary::-webkit-details-marker{display:none}
+.faq p{margin:0;padding:0 16px 14px;color:var(--ink2);font-size:15.5px}
+.end{text-align:center;background:var(--soft);border-radius:22px;padding:26px 18px 24px;margin-top:40px}.end h2{margin:0 0 14px}
+footer{color:var(--muted);font-size:13.5px;text-align:center;margin:36px 0 30px;line-height:2.2}footer a{color:var(--muted)}
+@media (max-width:420px){.b.p{width:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:29px}}
+@media (min-width:760px){.hero{grid-template-columns:minmax(0,1fr) 262px;gap:44px;align-items:center;padding:38px 0 14px}.hero .ph{width:262px}h1{font-size:43px}.lead{font-size:19px}h2{font-size:28px;margin-top:56px}
+.two{grid-template-columns:1fr 1fr;gap:16px}.shots{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:14px 0 0;padding:0}.shot .ph{max-width:236px}}
 """
+
+APPLE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.1-2.01-3.77-2.04-1.6-.16-3.13.94-3.94.94-.82 0-2.07-.92-3.4-.9'
+         '-1.75.03-3.36 1.02-4.26 2.58-1.82 3.16-.47 7.83 1.3 10.39.87 1.25 1.9 2.66 3.26 2.61 1.31-.05 1.8-.85 3.38-.85 1.57 0 2.02.85 3.4.82 1.41-.03 2.3-1.28 3.16-2.54'
+         ' 1-1.45 1.41-2.86 1.43-2.93-.03-.01-2.75-1.05-2.78-4.17zM14.46 4.9c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.29.69-3.03 1.56-.66.77-1.25 2-1.09 3.18 1.15.09 2.33-.58 3.05-1.45z"/></svg>')
+
+# the same law in both notations, then with numbers (2 + 3 × 4 = 14)
+FX_AR = '<div class="e" dir="rtl">ع = ع<sub>0</sub> + ت × ز</div><div class="e" dir="rtl">ع = 2 + 3 × 4 = 14 م/ث</div>'
+FX_LA = '<div class="e la" dir="ltr"><i>v</i> = <i>v</i><sub>0</sub> + <i>a</i><i>t</i></div><div class="e la" dir="ltr"><i>v</i> = 2 + 3 × 4 = 14 m/s</div>'
 
 TX = {
  'ar': dict(
-  title='ساحة 99: دروس وقوانين التحصيلي العلمي مجانًا',
-  desc='ذاكر التحصيلي العلمي مجانًا: 301 درس في الفيزياء والكيمياء والأحياء والرياضيات مرتبة على وحدات كتبك، و666 قانونًا في أوراق تطبعها، بالعربي والإنجليزي.',
-  kick='للتحصيلي العلمي · مجاني بلا تسجيل',
-  h1='ذاكر التحصيلي العلمي من مكان واحد',
-  lead='دروس الفيزياء والكيمياء والأحياء والرياضيات مرتبة على وحدات كتبك: الفكرة، ثم القانون، ثم أمثلة محلولة وأخطاء شائعة. وكل القوانين في صفحة واحدة تطبعها. بالعربي والإنجليزي.',
-  b1='ابدأ بالدروس', b2='أوراق القوانين',
-  st=[('301', 'درس'), ('45', 'وحدة'), ('666', 'قانونًا'), ('4', 'مواد')],
-  subj_h='اختر مادتك', subj_sub='★ الوحدات التي عليها أكثر الأسئلة. ابدأ بها إن كان وقتك قصيرًا.',
+  title='ساحة 99: تدريب التحصيلي العلمي مع دروس وقوانين مجانية',
+  desc='تطبيق ساحة 99 للتحصيلي العلمي: 2,536 سؤالًا في الفيزياء والكيمياء والأحياء والرياضيات مع سبب كل خيار خاطئ، و301 درس و666 قانونًا مجانًا في الموقع.',
+  kick='للتحصيلي العلمي · آيفون وآيباد',
+  h1='تدرّب للتحصيلي العلمي وافهم سبب كل خطأ',
+  lead='فيزياء وكيمياء وأحياء ورياضيات في تطبيق واحد لطلاب الثانوية: اعرف مستواك من 4 أسئلة، ثم خذ كل يوم مهمة قصيرة تناسبك.',
+  get='حمّل التطبيق من App Store', under='التحميل والتدريب بلا حد مجانًا · بلا إعلانات ولا تشتت',
+  site='تذاكر الآن؟ <a href="#study">الدروس وأوراق القوانين</a> هنا في الموقع، مجانًا وبلا تسجيل.',
+  st=[('2,536', 'سؤالًا أصليًا'), ('301', 'درس'), ('666', 'قانونًا'), ('10', 'تجارب تفاعلية')],
+  shots_h='كيف تتدرّب في التطبيق',
+  hero_alt='الشاشة الرئيسية في تطبيق ساحة 99 وفيها مهمة اليوم',
+  shots=[('explain', 'ليش اخترت الخيار الخاطئ', 'بعد كل سؤال: الإجابة، وسبب خطئك، والفخ الشائع.', 'شرح سبب الخيار الخاطئ بعد سؤال فيزياء'),
+         ('lab', 'مختبر تفاعلي', 'حرّك القيم وشاهد المنحنى والقانون يتغيران معك.', 'المختبر التفاعلي: منحنيات الحركة'),
+         ('lesson', 'درس قصير قبل التدريب', 'الفكرة، ثم القانون، ثم أمثلة محلولة وأخطاء شائعة.', 'درس الرسوم البيانية للحركة في التطبيق')],
+  fx_h='الرموز والقوانين كما في كتابك', fx_sub='كثير من الكتب اليوم تكتب القوانين بالرموز الإنجليزية. اختر ما تذاكر به، ويبقى الشرح بالعربي. الاختيار في إعدادات التطبيق وفي أعلى كل درس هنا.',
+  fx_a='رموز عربية', fx_l='رموز إنجليزية',
+  plan_h='ماذا تأخذ مجانًا، وماذا تضيف الباقة',
+  free_h='مجانًا',
+  free=['تدريب بلا حد في المواد الأربع', 'مع كل سؤال: الإجابة، وسبب كل خيار خاطئ، والفخ الشائع', 'مهمة اليوم وتقدير درجتك',
+        'الدروس، والمختبر، وبطاقات القوانين، والاختبار المخصص، والحساب الذهني', 'حل كامل خطوة بخطوة كل يوم، وحلّان إضافيان بعد مهمة اليوم', 'قسم واحد من المحاكاة كل يوم'],
+  pack_h='مع الباقة (اختيارية)',
+  pack=['الحل الكامل خطوة بخطوة لكل سؤال بلا حد', 'سجلّك وتقدّمك وأداؤك في كل مادة ووحدة', 'هدفك وخطتك إليه، وجاهزيتك', 'دفتر أخطائك ومراجعتها حتى تتقنها', 'المحاكاة الكاملة: 110 أسئلة في 5 أقسام'],
+  study_h='ذاكر هنا في الموقع مجانًا', study_sub='كل درس: الفكرة، ثم القانون ومعنى كل رمز، ثم أمثلة محلولة وأخطاء شائعة. مرتبة على وحدات كتبك.',
   units='وحدة', lessons='درسًا', all='كل وحدات {s}',
-  how_h='كيف تذاكر هنا', how=[
-   ('اقرأ الدرس', 'كل درس يبدأ بالفكرة، ثم القانون ومعنى كل رمز ووحدته، ثم أمثلة محلولة خطوة بخطوة.'),
-   ('اختبر نفسك في التطبيق', 'بعد الدرس تدرّب على أسئلته في تطبيق ساحة 99 مجانًا وبلا حد، ولكل خيار خاطئ سببه.'),
-   ('راجع القوانين', 'قبل الاختبار افتح أوراق القوانين: كل قانون في سطر، ومعه رابط لشرحه.')],
-  laws_h='أوراق القوانين: 666 قانونًا في صفحة', laws_sub='مرتبة حسب المادة والوحدة. اطبعها أو احفظها PDF.',
-  laws_ex=[('الفيزياء · قوانين نيوتن', 'القوة المحصلة = الكتلة × التسارع'),
-           ('الكيمياء · المول', 'عدد المولات = الكتلة ÷ الكتلة المولية'),
-           ('الرياضيات · المتطابقات', 'جا²س + جتا²س = 1')],
-  laws_b='افتح أوراق القوانين',
-  topics_h='أسئلة رياضيات محلولة حسب الموضوع', topics_p='احتمالات، اشتقاق، نهايات، مثلثات وغيرها: أسئلة بإجاباتها وحل خطوة بخطوة.', topics_b='تصفّح المواضيع',
-  app_k='الخطوة التالية', app_h='قرأت الدرس؟ تدرّب عليه في تطبيق ساحة 99',
-  app_sub='الموقع للمذاكرة، والأسئلة والاختبارات في التطبيق:',
-  app_li=['اعرف مستواك من 4 أسئلة، وخذ مهمة يومية من مستواك إلى هدفك',
-          '2,536 سؤالًا أصليًا مرتبة على وحدات كتبك، ولكل خيار خاطئ سببه',
-          'مع الباقة: أخطاؤك تُحفظ وترجع لك حتى تتقنها',
-          'مع الباقة: أداؤك في كل مادة، وهدفك وخطتك إليه',
-          'بطاقات القوانين، ومختبر تفاعلي، واختبار محاكٍ بأقسامه'],
-  app_note='مجانًا: التحميل، والتدريب بلا حد مع الإجابة الصحيحة وسبب كل خطأ، ومهمة اليوم، والدروس والقوانين. والباقة اختيارية لمن يريد سجلّه وتقدّمه وأداءه في كل مادة، ودفتر أخطائه، وهدفه وخطته، والحل الكامل لكل سؤال، والمحاكاة الكاملة.',
-  app_b1='حمّل التطبيق', app_b2='على الآيفون والآيباد',
-  share_h='شارك الموقع مع دفعتك', share_p='كل ما في الموقع مجاني. أرسل الرابط لمجموعة الصف.',
-  share_b='أرسل عبر واتساب',
+  laws_h='أوراق القوانين: 666 قانونًا', laws_p='بطاقات مرتبة حسب المادة والوحدة. اطبعها أو احفظها PDF بالرموز التي تختارها.', laws_b='افتح أوراق القوانين',
+  share_h='أرسل الموقع لزملائك', share_p='الدروس والقوانين مجانية للجميع.', share_b='أرسل عبر واتساب',
   share_text='دروس وقوانين التحصيلي العلمي مجانًا، مرتبة على وحدات الكتب: ',
   faq_h='أسئلة شائعة', faq=[
-   ('هل الموقع مجاني؟', 'نعم، كل الدروس والقوانين والأمثلة المحلولة مجانية وبلا تسجيل.'),
-   ('أين أختبر نفسي؟', 'الأسئلة والاختبارات في تطبيق ساحة 99 على الآيفون والآيباد. التحميل والتدريب مجانيان، والباقة اختيارية.'),
-   ('ماذا تضيف الباقة؟', 'سجلّك وتقدّمك وأداؤك في كل مادة ووحدة، ودفتر أخطائك ومراجعتها حتى تتقنها، وهدفك وخطتك إليه، والحل الكامل خطوة بخطوة لكل سؤال، والمحاكاة الكاملة: 110 أسئلة في 5 أقسام. وبدونها تتدرب مجانًا بلا حد، ولك حل كامل واحد وقسم واحد من المحاكاة كل يوم.'),
-   ('هل الدروس على منهج كتبي؟', 'مرتبة على وحدات كتب الفيزياء والكيمياء والأحياء والرياضيات للمرحلة الثانوية، وتحت كل وحدة اسم الكتاب.'),
-   ('هل أسئلة التطبيق من اختبار قياس؟', 'لا. الأسئلة أصلية من إعداد ساحة 99، وساحة 99 مستقل غير تابع لأي جهة رسمية.'),
-   ('وجدت خطأ، كيف أبلغ عنه؟', 'راسلنا من صفحة الدعم، ونصلحه.')],
+   ('هل التطبيق مجاني؟', 'التحميل والتدريب بلا حد مجانيان، ومعهما الإجابة وسبب كل خيار خاطئ. الباقة اختيارية لمن يريد سجلّه وتقدّمه، ودفتر أخطائه، وهدفه وخطته، والحل الكامل لكل سؤال، والمحاكاة الكاملة.'),
+   ('هل الأسئلة من الاختبار الرسمي؟', 'لا. الأسئلة أصلية من إعداد ساحة 99، وساحة 99 مستقل غير تابع لأي جهة رسمية.'),
+   ('هل الدروس على كتبي؟', 'مرتبة على وحدات كتب الفيزياء والكيمياء والأحياء والرياضيات للمرحلة الثانوية، وتحت كل وحدة اسم الكتاب.'),
+   ('كتابي بالرموز الإنجليزية، هل يناسبني؟', 'نعم. اختر «إنجليزية» في الرموز والقوانين، فتظهر القوانين والوحدات بالإنجليزية ويبقى الشرح بالعربي.'),
+   ('على أي أجهزة يعمل؟', 'على الآيفون والآيباد. والدروس وأوراق القوانين تفتح من أي متصفح.'),
+   ('وجدت خطأ، كيف أبلغ عنه؟', 'راسلنا من <a href="support.html">صفحة الدعم</a>، ونصلحه.')],
+  end_h='ابدأ بأول 4 أسئلة واعرف مستواك',
   foot_links=[('الدروس', 'lessons/index.ar.html'), ('أوراق القوانين', 'lessons/ar/laws.html'), ('الدعم', 'support.html'), ('الخصوصية', 'privacy.html'), ('الشروط', 'terms.html'), ('حذف الحساب', 'delete-account.html')],
   foot='ساحة 99 · تدريب مستقل غير تابع لأي جهة رسمية'),
  'en': dict(
-  title='Arena 99: free Tahsili science lessons and formula sheets',
-  desc='Study for the Tahsili science test for free: 301 physics, chemistry, biology and maths lessons sorted by the units of your books, and 666 laws on printable sheets, in Arabic and English.',
-  kick='Tahsili science · free, no sign-up',
-  h1='Study for Tahsili science in one place',
-  lead='Physics, chemistry, biology and maths lessons sorted by the units of your books: the idea, then the law, then worked examples and common mistakes. And every law on one page you can print. In Arabic and English.',
-  b1='Start with the lessons', b2='Formula sheets',
-  st=[('301', 'lessons'), ('45', 'units'), ('666', 'laws'), ('4', 'subjects')],
-  subj_h='Pick your subject', subj_sub='★ The units with the most questions. Start there if you are short on time.',
+  title='Arena 99: Tahsili science practice, with free lessons and formula sheets',
+  desc='Arena 99 for the Tahsili science test: 2,536 physics, chemistry, biology and maths questions with the reason behind every wrong option, plus 301 lessons and 666 laws free on this site.',
+  kick='Tahsili science · iPhone and iPad',
+  h1='Practise for Tahsili science and know why each mistake happened',
+  lead='Physics, chemistry, biology and maths in one app for secondary students: find your level in 4 questions, then take a short daily mission that fits you.',
+  get='Get the app on the App Store', under='Free download, free unlimited practice · no ads, no distractions',
+  site='Studying now? The <a href="#study">lessons and formula sheets</a> are here on the site, free, with no sign-up.',
+  st=[('2,536', 'original questions'), ('301', 'lessons'), ('666', 'laws'), ('10', 'interactive labs')],
+  shots_h='How you practise in the app',
+  hero_alt='The Arena 99 home screen with today\u2019s mission',
+  shots=[('explain', 'Why you picked the wrong option', 'After each question: the answer, why yours was wrong, and the common trap.', 'The reason behind a wrong option after a physics question'),
+         ('lab', 'Interactive lab', 'Move the values and watch the curve and the law change.', 'The interactive lab: motion graphs'),
+         ('lesson', 'A short lesson before you practise', 'The idea, then the law, then worked examples and common mistakes.', 'A lesson on motion graphs in the app')],
+  fx_h='Symbols and formulas the way your book writes them', fx_sub='Studying in Arabic? Choose Arabic or English symbols for formulas and units, while the text stays Arabic. The choice is in the app settings and at the top of every Arabic lesson here.',
+  fx_a='Arabic symbols', fx_l='English symbols',
+  plan_h='What is free, and what the pack adds',
+  free_h='Free',
+  free=['Unlimited practice in all four subjects', 'With every question: the answer, the reason behind every wrong option, and the common trap', 'Today\u2019s mission and your score estimate',
+        'Lessons, labs, formula cards, custom tests and mental maths', 'One full step-by-step solution a day, plus two more after the mission', 'One simulation section a day'],
+  pack_h='With the pack (optional)',
+  pack=['Full step-by-step solutions to every question, unlimited', 'Your record, progress and performance by subject and unit', 'Your goal and the plan to reach it, and your readiness', 'Your mistakes notebook, with review until you master them', 'The full simulation: 110 questions in 5 sections'],
+  study_h='Study here on the site for free', study_sub='Each lesson: the idea, then the law with every symbol, then worked examples and common mistakes. Sorted by the units of your books.',
   units='units', lessons='lessons', all='All {s} units',
-  how_h='How to study here', how=[
-   ('Read the lesson', 'Each lesson starts with the idea, then the law with every symbol and unit, then step-by-step worked examples.'),
-   ('Test yourself in the app', 'After the lesson, practise its questions in the Arena 99 app, free and unlimited: every wrong option has its reason.'),
-   ('Review the laws', 'Before the test, open the formula sheets: one law per line, each linked to its lesson.')],
-  laws_h='Formula sheets: 666 laws on one page', laws_sub='Sorted by subject and unit. Print them or save them as a PDF.',
-  laws_ex=[('Physics · Newton\u2019s laws', 'ΣF = m a'),
-           ('Chemistry · the mole', 'n = m / M'),
-           ('Maths · identities', 'sin\u00b2x + cos\u00b2x = 1')],
-  laws_b='Open the formula sheets',
-  topics_h='Solved maths questions by topic', topics_p='Probability, derivatives, limits, trigonometry and more: questions with answers and step-by-step solutions (in Arabic).', topics_b='Browse the topics',
-  app_k='Next step', app_h='Read the lesson? Practise it in the Arena 99 app',
-  app_sub='The site is for studying; practice questions and tests are in the app:',
-  app_li=['Find your level in 4 questions, then get a daily mission from your level to your goal',
-          '2,536 original questions sorted by the units of your books, with the reason behind every wrong option',
-          'With the pack: your mistakes are saved and come back until you master them',
-          'With the pack: your performance in each subject, and your goal and plan',
-          'Formula cards, an interactive lab and a full practice test in sections'],
-  app_note='Free: the download, unlimited practice with the right answer and why each wrong choice is wrong, the daily mission, the lessons and the laws. The pack is optional, for your record, progress and performance in every subject, your mistakes notebook, your goal and plan, full solutions to every question and the full simulation.',
-  app_b1='Get the app', app_b2='For iPhone and iPad',
-  share_h='Share the site with your class', share_p='Everything on the site is free. Send the link to your class group.',
-  share_b='Send on WhatsApp',
+  laws_h='Formula sheets: 666 laws', laws_p='Cards sorted by subject and unit. Print them or save them as a PDF.', laws_b='Open the formula sheets',
+  share_h='Send the site to your classmates', share_p='The lessons and laws are free for everyone.', share_b='Send on WhatsApp',
   share_text='Free Tahsili science lessons and formula sheets, sorted by the units of the books: ',
   faq_h='Questions', faq=[
-   ('Is the site free?', 'Yes. Every lesson, law and worked example is free, with no sign-up.'),
-   ('Where do I test myself?', 'Practice questions and tests are in the Arena 99 app for iPhone and iPad. The download and practice are free, and the pack is optional.'),
-   ('What does the pack add?', 'Your record, progress and performance by subject and unit, your mistakes notebook and review until you master them, your goal and plan to reach it, step-by-step full solutions to every question, and the full simulation: 110 questions in 5 sections. Without it you practise for free with no limit, with one full solution and one simulation section a day.'),
+   ('Is the app free?', 'The download and unlimited practice are free, with the answer and the reason behind every wrong option. The pack is optional, for your record and progress, mistakes notebook, goal and plan, full solutions to every question and the full simulation.'),
+   ('Are the questions from the official test?', 'No. The questions are original, written by Arena 99. Arena 99 is independent and not affiliated with any official body.'),
    ('Does it follow my books?', 'Lessons are sorted by the units of the secondary physics, chemistry, biology and maths books, and each unit shows its book.'),
-   ('Are the app\u2019s questions from the official test?', 'No. The questions are original, written by Arena 99. Arena 99 is independent and not affiliated with any official body.'),
-   ('Found a mistake?', 'Tell us from the support page and we will fix it.')],
+   ('My book uses English symbols. Does it fit me?', 'Yes. Choose English symbols: formulas and units turn to English notation while the explanation stays Arabic. There is also a full English version.'),
+   ('Which devices does it work on?', 'iPhone and iPad. The lessons and formula sheets open in any browser.'),
+   ('Found a mistake?', 'Tell us from the <a href="support.html">support page</a> and we will fix it.')],
+  end_h='Start with 4 questions and find your level',
   foot_links=[('Lessons', 'lessons/index.en.html'), ('Formula sheets', 'lessons/en/laws.html'), ('Support', 'support.html'), ('Privacy', 'privacy.html'), ('Terms', 'terms.html'), ('Delete account', 'delete-account.html')],
   foot='Arena 99 · independent practice, not affiliated with any official body'),
 }
 
 
-def build(units, header, BASE, APP, OGV, T, ICON):
+def shot(name, lang, alt, eager=False):
+    """An app picture; the English page falls back to the Arabic one."""
+    f = next((p for p in (f'assets/landing/app33-{n}-{g}.webp' for g in (lang, 'ar') for n in (name,)) if os.path.exists(p)))
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    return f'<img class="ph" src="{f}" width="540" height="1174" alt="{H.escape(alt)}" {load}>'
+
+
+def build(units, header, fonts, zr, BASE, APP, OGV, T, CSSV):
     for lang in ('ar', 'en'):
         x = TX[lang]
         li = 0 if lang == 'ar' else 1
         fname = 'index.html' if lang == 'ar' else 'index.en.html'
         alt = 'index.en.html' if lang == 'ar' else 'index.html'
         url = f'{BASE}/' if lang == 'ar' else f'{BASE}/index.en.html'
-        img = f'{BASE}/og-home-{lang}-{OGV}.jpg'
+        img = f'{BASE}/og-home-{lang}-{HOME_OG}.jpg'
         cards = []
         for s in ORDER:
             us = units[s][lang]
@@ -155,20 +180,16 @@ def build(units, header, BASE, APP, OGV, T, ICON):
             keys = [(u, n) for u, n, c, k in us if k][:3]
             kl = ''.join(f'<li><a href="lessons/{lang}/{u}.html">{H.escape(n)}</a></li>' for u, n in keys)
             sname = NAMES[s][li]
-            cards.append(f'<div class="sj" style="--c:{COLORS[s]}"><h3><a href="lessons/index.{lang}.html#{s}">{sname}</a></h3>'
+            cards.append(f'<div class="sj"><h3><a href="lessons/index.{lang}.html#{s}">{sname}</a></h3>'
                          f'<div class="n">{len(us)} {x["units"]} · {nl} {x["lessons"]}</div><ul>{kl}</ul>'
                          f'<a class="all" href="lessons/index.{lang}.html#{s}">{x["all"].format(s=sname)} ›</a></div>')
         stats = ''.join(f'<div class="stat"><b>{a}</b><span>{b}</span></div>' for a, b in x['st'])
-        how = ''.join(f'<div class="st"><h3>{a}</h3><p>{b}</p></div>' for a, b in x['how'])
-        if lang == 'ar':
-            lex = ''.join(f'<div class="lcard"><small>{a}</small><div>{b}</div></div>' for a, b in x['laws_ex'])
-        else:
-            lex = ''.join(f'<div class="lcard"><small>{a}</small><div dir="ltr">{b}</div></div>' for a, b in x['laws_ex'])
-        lis = ''.join(f'<li>{y}</li>' for y in x['app_li'])
+        shots = ''.join(f'<figure class="shot">{shot(n, lang, al)}<figcaption><b>{a}</b><span>{b}</span></figcaption></figure>' for n, a, b, al in x['shots'])
+        free, pack = (''.join(f'<li>{y}</li>' for y in x[k]) for k in ('free', 'pack'))
         faq = ''.join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a, b in x['faq'])
         foot = ' · '.join(f'<a href="{h}">{a}</a>' for a, h in x['foot_links'])
-        share = 'https://wa.me/?text=' + __import__('urllib.parse').parse.quote(x['share_text'] + url)
-        hdr = header(lang, '', alt, 'home')
+        share = 'https://wa.me/?text=' + urllib.parse.quote(x['share_text'] + url)
+        get = f'<a class="b p a99-get" href="{APP}">{APPLE}{x["get"]}</a>'
         page = f'''<!doctype html>
 <html lang="{lang}" dir="{T[lang]['dir']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{x['title']}</title><meta name="description" content="{H.escape(x['desc'])}">
@@ -179,23 +200,24 @@ def build(units, header, BASE, APP, OGV, T, ICON):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}">
 <meta name="apple-itunes-app" content="app-id=6809119944">
 <link rel="icon" href="assets/landing/icon-180.png"><link rel="apple-touch-icon" href="assets/landing/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site/a99.css?v=20261221d">
+{fonts('')}<link rel="stylesheet" href="assets/site/a99.css?v={CSSV}">
 <style>{CSS}</style></head>
-<body>{hdr}<main class="w">
-<section class="hero"><span class="kick">{x['kick']}</span><h1>{x['h1']}</h1><p class="lead">{x['lead']}</p>
-<div class="btns"><a class="b p" href="lessons/index.{lang}.html">{x['b1']}</a><a class="b s" href="lessons/{lang}/laws.html">{x['b2']}</a></div>
-<div class="stats">{stats}</div></section>
-<h2>{x['subj_h']}</h2><p class="h2sub">{x['subj_sub']}</p><div class="subjects">{''.join(cards)}</div>
-<h2>{x['how_h']}</h2><div class="steps">{how}</div>
-<h2>{x['laws_h']}</h2><p class="h2sub">{x['laws_sub']}</p><div class="laws">{lex}</div>
-<div class="btns" style="margin-top:12px"><a class="b p" href="lessons/{lang}/laws.html">{x['laws_b']}</a></div>
-<section class="band app" id="app"><span class="kick">{x['app_k']}</span><h2 style="margin-top:8px">{x['app_h']}</h2><p class="h2sub" style="margin:0">{x['app_sub']}</p><ul>{lis}</ul>
-<div class="btns"><a class="b p" href="{APP}">{x['app_b1']}</a><span class="note" style="align-self:center">{x['app_b2']}</span></div><p class="note">{x['app_note']}</p></section>
-<div class="band"><h2 style="margin-top:0">{x['share_h']}</h2><p class="h2sub">{x['share_p']}</p><a class="b s" href="{share}">{x['share_b']}</a></div>
+<body>{header(lang, '', alt, 'home')}<main class="w">
+<section class="hero"><div class="htx"><span class="kick">{x['kick']}</span><h1>{x['h1']}</h1><p class="lead">{x['lead']}</p>
+{get}<p class="under">{x['under']}</p><p class="site">{x['site']}</p></div>
+{shot('mission', lang, x['hero_alt'], True)}</section>
+<div class="stats">{stats}</div>
+<h2>{x['shots_h']}</h2><div class="shots">{shots}</div>
+<h2>{x['fx_h']}</h2><p class="h2sub">{x['fx_sub']}</p>
+<div class="two"><div class="card fx"><small>{x['fx_a']}</small>{FX_AR}</div><div class="card fx"><small>{x['fx_l']}</small>{FX_LA}</div></div>
+<h2>{x['plan_h']}</h2><div class="two"><div class="card free"><h3>{x['free_h']}</h3><ul>{free}</ul></div><div class="card"><h3>{x['pack_h']}</h3><ul>{pack}</ul></div></div>
+<h2 id="study">{x['study_h']}</h2><p class="h2sub">{x['study_sub']}</p><div class="subjects">{''.join(cards)}</div>
+<div class="card row"><div><h3>{x['laws_h']}</h3><p>{x['laws_p']}</p></div><a class="b s" href="lessons/{lang}/laws.html">{x['laws_b']}</a></div>
+<div class="card row"><div><h3>{x['share_h']}</h3><p>{x['share_p']}</p></div><a class="b s" href="{share}">{x['share_b']}</a></div>
 <section class="faq"><h2>{x['faq_h']}</h2>{faq}</section>
+<section class="end"><h2>{x['end_h']}</h2>{get}<p class="under">{x['under']}</p></section>
 <footer>{foot}<br>{x['foot']}</footer>
 </main></body></html>
 '''
-        with open(fname, 'w', encoding='utf-8') as f:
-            f.write(page)
+        with open(fname, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(zr(page))

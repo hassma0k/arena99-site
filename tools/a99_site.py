@@ -8,14 +8,17 @@ What it does, idempotently:
   - link previews: og:image / og:url / twitter card per page type
   - a short app card at the end of each unit page, the laws page and the lessons index
   - subject anchors and chips on the lessons index
+  - 3.3: the notation switch (Arabic pages: tools/a99_notation.mjs adds the Latin formulas), the print button,
+    and what the printed A4 pages need (running header and footer, one button per subject on the formula sheets)
   - writes the home pages index.html (Arabic) and index.en.html (English)
 
 Usage:  python3 tools/a99_site.py      (safe to run again; it removes what it added before re-adding)
 """
-import os, re, glob, html, json
+import os, re, glob, html, subprocess, sys
 
 BASE = 'https://hassma0k.github.io/arena99-site'
 APP = 'https://apps.apple.com/sa/app/id6809119944'
+CSSV = '20261223a'  # bump whenever assets/site/a99.css or a99.js changes, so phones load the new file
 OGV = '2026-12'  # bump to refresh WhatsApp's cached previews
 
 SUBJ = {
@@ -62,11 +65,61 @@ def header(lang, R, alt, active):
             f'</div></header>')
 
 
+def fonts(R):
+    """Cairo from this site (assets/site, SIL OFL): no request to another server, and no jump when the font arrives."""
+    return ''.join(f'<link rel="preload" href="{R}assets/site/cairo-{x}.woff2" as="font" type="font/woff2" crossorigin>' for x in ('arabic', 'latin'))
+
+
 def head_extra(R, img, url):
-    return (f'<link rel="stylesheet" href="{R}assets/site/a99.css?v=20261221d">'
+    return (fonts(R) + f'<link rel="stylesheet" href="{R}assets/site/a99.css?v={CSSV}">'
             f'<meta property="og:url" content="{url}"><meta property="og:type" content="website">'
             f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}">')
+
+
+# ===== 3.3: the notation switch and the print button =====
+SITE_ADDR = BASE.split('//', 1)[1]
+# runs before the first paint, so the page never shows one notation and then the other
+NOTATION_JS = ("<script>(function(d,m){d.setAttribute('data-js','');try{m=new URLSearchParams(location.search).get('m');"
+               "if(m==='en'||m==='ar')localStorage.setItem('a99-math',m);else m=localStorage.getItem('a99-math')}catch(e){}"
+               "if(m==='en')d.setAttribute('data-m','en')})(document.documentElement)</script>")
+PRINT_L = {'ar': 'اطبع أو احفظ PDF', 'en': 'Print or save as PDF'}
+
+
+def tools(lang):
+    seg = ''
+    if lang == 'ar':
+        seg = ('<div class="a99seg" role="group" aria-label="الرموز والقوانين"><span>الرموز والقوانين</span>'
+               '<button type="button" data-set-m="ar" aria-pressed="true">عربية</button>'
+               '<button type="button" data-set-m="en" aria-pressed="false">إنجليزية</button></div>')
+    return mark('tools', f'<div class="a99tools">{seg}<button type="button" class="a99print" data-print="">{PRINT_L[lang]}</button></div>')
+
+
+def css_str(x):
+    return html.unescape(re.sub(r'<[^>]+>', '', x)).replace('\\', '').replace('"', '')
+
+
+def page_css(lang, title, name=''):
+    """The running header and footer of the printed pages (page margin boxes)."""
+    a, b = ('right', 'left') if lang == 'ar' else ('left', 'right')
+    return (f'@page {name}{{@top-{a}{{content:"{css_str(title)}"}}@top-{b}{{content:"{T[lang]["brand"]}"}}'
+            f'@bottom-{a}{{content:"{T[lang]["brand"]} · {SITE_ADDR}"}}@bottom-{b}{{content:counter(page)}}}}')
+
+
+def print_head(lang, title, sub):
+    """The heading of the first printed page (hidden on screen)."""
+    return mark('ph', f'<div class="a99ph"><span>{ICON}<b>{T[lang]["brand"]}</b></span><span>{title}{" · " + sub if sub else ""}</span></div>')
+
+
+def study_page(t, lang, css):
+    """Switch, print button and print rules of a lesson or laws page."""
+    for m in ('tools', 'ph', 'print', 'js'):
+        t = unmark(t, m)
+    t = re.sub(r'<button class="lang"[^>]*onclick="print\(\)"[^>]*>.*?</button>', '', t, count=1, flags=re.S)
+    t = re.sub(r'(</h1><div class="sub">.*?</div>)', lambda m: m.group(1) + tools(lang), t, count=1, flags=re.S)
+    js = NOTATION_JS if lang == 'ar' else "<script>document.documentElement.setAttribute('data-js','')</script>"
+    t = t.replace('<title>', mark('js', js + f'<script defer src="../../assets/site/a99.js?v={CSSV}"></script>') + '<title>', 1)
+    return t.replace('</head>', mark('print', f'<style>{css}</style>') + '</head>', 1)
 
 
 def set_og_image(t, img):
@@ -141,7 +194,7 @@ def zr(t):
 
 
 def write(path, t):
-    with open(path, 'w', encoding='utf-8') as f:
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(zr(t))
 
 
@@ -149,6 +202,7 @@ def common(t, lang, R, alt, active, img, url):
     t = unmark(t, 'head'); t = unmark(t, 'header'); t = unmark(t, 'card')
     t = re.sub(r'<div class="top">.*?</div>', '', t, count=1, flags=re.S)
     t = set_og_image(t, img)
+    t = re.sub(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link href="https://fonts\.googleapis\.com/[^"]*" rel="stylesheet">\s*', '', t)
     t = t.replace('</head>', mark('head', head_extra(R, img, url)) + '</head>', 1)
     t = re.sub(r'<body([^>]*)>', lambda m: f'<body{m.group(1)}>' + mark('header', header(lang, R, alt, active)), t, count=1)
     # the site is for studying; tests live in the app (his rule, 21 Dec): drop any old Android web-app hook
@@ -178,7 +232,9 @@ def do_unit(path, lang):
     crumb = (f'<div class="crumb a99crumb"><a href="{home}">{lbl["home"]}</a> › <a href="../index.{lang}.html">{lbl["lessons"]}</a>'
              f' › <a href="../index.{lang}.html#{s}">{sub}</a></div>')
     t = re.sub(r'<div class="crumb">.*?</div>', crumb, t, count=1, flags=re.S)
-    t = t.replace('<div class="crumb a99crumb">', '<div class="crumb a99crumb">', 1)
+    title = re.search(r'<h1>(.*?)</h1>', t, re.S).group(1)
+    t = study_page(t, lang, page_css(lang, f'{sub} · {title}'))
+    t = t.replace('<h1>', print_head(lang, sub, '') + '<h1>', 1)
     t = t.replace('<footer>', mark('card', appcard('unit', lang)) + '<footer>', 1)
     write(path, t)
 
@@ -188,6 +244,17 @@ def do_laws(path, lang):
     t = open(path, encoding='utf-8').read()
     img = f'{BASE}/og-laws-{lang}-{OGV}.jpg'
     t = common(t, lang, '../../', f'../{other}/laws.html', 'laws', img, f'{BASE}/lessons/{lang}/laws.html')
+    kind = 'قوانين {}' if lang == 'ar' else '{} formula sheet'
+    names = {s: kind.format(SUBJ[s][0 if lang == 'ar' else 1]) for s in ORDER}
+    t = study_page(t, lang, '.a99ph,main>h1,main>.sub{page:phys}' + ''.join(page_css(lang, names[s], s) + f'#{s}{{page:{s}}}' for s in ORDER))
+    t = t.replace('<h1>', print_head(lang, T[lang]['laws'], '') + '<h1>', 1)
+    for s in ORDER:
+        t = unmark(t, f'p-{s}')
+        one = f'اطبع {names[s]}' if lang == 'ar' else f'Print {SUBJ[s][1].lower()} only'
+        t = re.sub(rf'(<section class="lesson" id="{s}"><h2>.*?</h2>)', lambda m: m.group(1) + mark(f'p-{s}', f'<button type="button" class="a99print one" data-print="{s}">{one}</button>'), t, count=1, flags=re.S)
+    t = t.replace('<main>', '<main class="a99laws">', 1)
+    # the lesson a law comes from: a link on screen, left out of the printed card
+    t = re.sub(r'(?<!<span class="src">) · (<a href="[\w-]+\.html#[^"]*">[^<]*</a>)</b>', r'<span class="src"> · \1</span></b>', t)
     # the generic "practise this lesson" button at the end of the laws page becomes the laws card
     t = re.sub(r'<a class="cta a99-get" href="' + re.escape(APP) + r'"[^>]*>[^<]*</a>(?=<footer>)', '', t, count=1)
     t = t.replace('<footer>', mark('card', appcard('laws', lang)) + '<footer>', 1)
@@ -241,6 +308,10 @@ def unit_data():
 
 def main():
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    # Latin formulas next to the Arabic ones; needs Node 24 and the app repo (A99_APP, ../arena99 or the path in the script)
+    r = subprocess.run(['node', '--no-warnings', 'tools/a99_notation.mjs'])
+    if r.returncode:
+        sys.exit('the notation step failed: see the message above (nothing else was changed)')
     for lang in ('ar', 'en'):
         for p in sorted(glob.glob(f'lessons/{lang}/*-u*.html')):
             do_unit(p, lang)
@@ -249,11 +320,10 @@ def main():
     for p in sorted(glob.glob('topics/*.html')):
         do_topic(p)
     import a99_home
-    a99_home.build(unit_data(), header, BASE, APP, OGV, T, ICON)
+    a99_home.build(unit_data(), header, fonts, zr, BASE, APP, OGV, T, CSSV)
     print('ok')
 
 
 if __name__ == '__main__':
-    import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     main()

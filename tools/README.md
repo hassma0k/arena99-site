@@ -6,5 +6,14 @@ After every regeneration, run from this repo's root:
 
     python3 tools/a99_site.py
 
+It first runs `tools/a99_notation.mjs` (Node 24), which needs the app repo next to this one, at `$A99_APP`, or at C:/Users/alhas/arena99.
+
 It adds the top menu, breadcrumbs, link previews and app cards to the lesson, laws and math-topic pages, and rewrites `index.html` and `index.en.html`. Running it twice changes nothing.
-Link-preview images are `og-home|lessons|laws-ar|en-2026-12.jpg`; for a new design, change `OGV` in `a99_site.py` so WhatsApp fetches the new picture.
+Link-preview images are `og-lessons|laws-ar|en-2026-12.jpg` and `og-home-ar|en-2026-12-33.jpg`; for a new design, change `OGV` in `a99_site.py` (`HOME_OG` in `a99_home.py`) so WhatsApp fetches the new picture.
+
+3.3: notation switch, print and home page
+- «الرموز والقوانين: عربية | إنجليزية» on every Arabic lesson and on the formula sheets. The Latin formulas come from the app's own `src/tahsili/latin.ts` and `latinOverrides.json`; when either changes, just run `a99_site.py` again. Layout rules follow `src/tahsili/MathText.tsx`. Only what differs is written twice (`.nA` Arabic, `.nL` Latin); `<html data-m="en">` picks one, `localStorage['a99-math']` remembers it, `?m=en` / `?m=ar` opens a page in one of them. Without JavaScript the page is Arabic.
+- Print: A4 rules are at the end of `assets/site/a99.css`; the running header and footer are written per page by `page_css()`. Each subject of the formula sheets has its own print button.
+- Change `assets/site/a99.css` or `a99.js`? Bump `CSSV` in `a99_site.py`.
+- Cairo is served from `assets/site` (SIL OFL), not from Google.
+- Home pages: texts are in `a99_home.py`; app pictures: `python3 tools/a99_shots.py <folder of iphone-ar-mission.png ...>`, then `node tools/a99_og.mjs` (link previews) and `a99_site.py`.
