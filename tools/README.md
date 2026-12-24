@@ -17,3 +17,6 @@ Link-preview images are `og-lessons|laws-ar|en-2026-12.jpg` and `og-home-ar|en-2
 - Change `assets/site/a99.css` or `a99.js`? Bump `CSSV` in `a99_site.py`.
 - Cairo is served from `assets/site` (SIL OFL), not from Google.
 - Home pages: texts are in `a99_home.py`; app pictures: `python3 tools/a99_shots.py <folder of iphone-ar-mission.png ...>`, then `node tools/a99_og.mjs` (link previews) and `a99_site.py`.
+
+Android (Google Play)
+- `ANDROID_STAGE` in `a99_home.py`: `join` (testers group only), `test` (Google approved the closed test: adds the opt-in link), `live` (public: home buttons go to Google Play). Change it, run `a99_site.py`, push. For `live` also set `PLAY_LIVE=true` in `play.html`.

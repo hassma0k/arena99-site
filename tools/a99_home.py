@@ -29,6 +29,7 @@ h1{font-size:33px;line-height:1.35;margin:12px 0 8px;font-weight:900;text-wrap:b
 .b.p{background:var(--teal);color:#fff}.b.s{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:16px;min-height:48px;padding:9px 18px}
 .b svg{width:21px;height:21px;fill:currentColor;flex:none;margin-top:-3px}
 @media (prefers-color-scheme:dark){.b.p{color:#0B1F1C}}
+.gets{display:flex;flex-wrap:wrap;gap:10px}.gets .b.s{min-height:54px}.end .gets{justify-content:center}
 .under{margin:9px 0 0;color:var(--muted);font-size:14.5px;font-weight:700}
 .site{margin:16px 0 0;font-size:15.5px;font-weight:700}
 .ph{display:block;width:100%;height:auto;aspect-ratio:540/1174;border-radius:30px;border:7px solid #1C1917;background:#F5F3EE}
@@ -67,7 +68,7 @@ h2{font-size:24px;line-height:1.4;margin:42px 0 6px;font-weight:900;text-wrap:ba
 .faq p{margin:0;padding:0 16px 14px;color:var(--ink2);font-size:15.5px}
 .end{text-align:center;background:var(--soft);border-radius:22px;padding:26px 18px 24px;margin-top:40px}.end h2{margin:0 0 14px}
 footer{color:var(--muted);font-size:13.5px;text-align:center;margin:36px 0 30px;line-height:2.2}footer a{color:var(--muted)}
-@media (max-width:420px){.b.p{width:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:29px}}
+@media (max-width:420px){.b.p,.gets .b{width:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:29px}}
 @media (min-width:760px){.hero{grid-template-columns:minmax(0,1fr) 262px;gap:44px;align-items:center;padding:38px 0 14px}.hero .ph{width:262px}h1{font-size:43px}.lead{font-size:19px}h2{font-size:28px;margin-top:56px}
 .two{grid-template-columns:1fr 1fr;gap:16px}.shots{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:14px 0 0;padding:0}.shot .ph{max-width:236px}}
 """
@@ -113,7 +114,7 @@ TX = {
    ('هل الأسئلة من الاختبار الرسمي؟', 'لا. الأسئلة أصلية من إعداد ساحة 99، وساحة 99 مستقل غير تابع لأي جهة رسمية.'),
    ('هل الدروس على كتبي؟', 'مرتبة على وحدات كتب الفيزياء والكيمياء والأحياء والرياضيات للمرحلة الثانوية، وتحت كل وحدة اسم الكتاب.'),
    ('كتابي بالرموز الإنجليزية، هل يناسبني؟', 'نعم. اختر «إنجليزية» في الرموز والقوانين، فتظهر القوانين والوحدات بالإنجليزية ويبقى الشرح بالعربي.'),
-   ('على أي أجهزة يعمل؟', 'على الآيفون والآيباد. والدروس وأوراق القوانين تفتح من أي متصفح.'),
+   ('على أي أجهزة يعمل؟', '@devices'),
    ('وجدت خطأ، كيف أبلغ عنه؟', 'راسلنا من <a href="support.html">صفحة الدعم</a>، ونصلحه.')],
   end_h='ابدأ بأول 4 أسئلة واعرف مستواك',
   foot_links=[('الدروس', 'lessons/index.ar.html'), ('أوراق القوانين', 'lessons/ar/laws.html'), ('الدعم', 'support.html'), ('الخصوصية', 'privacy.html'), ('الشروط', 'terms.html'), ('حذف الحساب', 'delete-account.html')],
@@ -150,7 +151,7 @@ TX = {
    ('Are the questions from the official test?', 'No. The questions are original, written by Arena 99. Arena 99 is independent and not affiliated with any official body.'),
    ('Does it follow my books?', 'Lessons are sorted by the units of the secondary physics, chemistry, biology and maths books, and each unit shows its book.'),
    ('My book uses English symbols. Does it fit me?', 'Yes. Choose English symbols: formulas and units turn to English notation while the explanation stays Arabic. There is also a full English version.'),
-   ('Which devices does it work on?', 'iPhone and iPad. The lessons and formula sheets open in any browser.'),
+   ('Which devices does it work on?', '@devices'),
    ('Found a mistake?', 'Tell us from the <a href="support.html">support page</a> and we will fix it.')],
   end_h='Start with 4 questions and find your level',
   foot_links=[('Lessons', 'lessons/index.en.html'), ('Formula sheets', 'lessons/en/laws.html'), ('Support', 'support.html'), ('Privacy', 'privacy.html'), ('Terms', 'terms.html'), ('Delete account', 'delete-account.html')],
@@ -163,6 +164,68 @@ def shot(name, lang, alt, eager=False):
     f = next((p for p in (f'assets/landing/app33-{n}-{g}.webp' for g in (lang, 'ar') for n in (name,)) if os.path.exists(p)))
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return f'<img class="ph" src="{f}" width="540" height="1174" alt="{H.escape(alt)}" {load}>'
+
+
+# ---------------------------------------------------------------- Android (android.html, android.en.html)
+# 'join' = closed test being prepared: visitors join the testers group. 'test' = Google approved the test: the page adds
+# the opt-in link. 'live' = public on Google Play: the home buttons go straight to the store (also set PLAY_LIVE in play.html).
+ANDROID_STAGE = 'join'
+PKG = 'com.alhassanmu.arena99'
+PLAY = f'https://play.google.com/store/apps/details?id={PKG}'
+GROUP = 'https://groups.google.com/g/arena99-testers'
+OPTIN = f'https://play.google.com/apps/testing/{PKG}'
+DROID = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1.5h10A2.5 2.5 0 0 1 19.5 4v16a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 20V4A2.5 2.5 0 0 1 7 1.5zm0 2.2V18h10V3.700H7zm3.5 15.6v1.400h3v-1.400h-3z"/></svg>')
+AX = {
+ 'ar': dict(btn='أندرويد: انضم للتجربة المبكرة', live='حمّل التطبيق من Google Play', kick='أندرويد · تجربة مبكرة',
+  h1='كن من أوائل من يجرّب ساحة 99 على أندرويد', desc='انضم إلى التجربة المبكرة لتطبيق ساحة 99 للتحصيلي العلمي على جوالات أندرويد.',
+  lead='نجهّز التطبيق لمتجر Google Play، ونحتاج طلابًا يجرّبونه قبل الجميع. الانضمام مجاني.',
+  s1=('انضم إلى مجموعة المختبرين', 'سجّل بنفس حساب Google الموجود في متجر Play على جوالك، ثم اضغط «<span dir="ltr" style="white-space:nowrap">Join group</span>». لا يرى الأعضاء أسماء بعضهم ولا عناوينهم.', 'انضم إلى المجموعة'),
+  s2j=('ارجع لهذه الصفحة بعد موافقة Google', 'نضع هنا رابط التنزيل حين توافق Google على نسخة التجربة.'),
+  s2t=('فعّل التجربة ونزّل التطبيق', 'افتح الرابط بنفس الحساب، واضغط «<span dir="ltr" style="white-space:nowrap">Become a tester</span>»، ثم نزّل التطبيق من Google Play.', 'فعّل التجربة'),
+  s3=('ابقَ في التجربة 14 يومًا على الأقل', 'تدرّب كعادتك، وإن وجدت خطأ فراسلنا من <a href="support.html">صفحة الدعم</a>. تطلب Google هذه المدة قبل فتح التطبيق للجميع.'),
+  note='الباقة اختيارية، ولا نطلب منك أي شراء للمشاركة في التجربة.',
+  ios='عندك آيفون أو آيباد؟ <a href="{app}">حمّل التطبيق من App Store</a>', dev='على الآيفون والآيباد، وتجربة أندرويد مفتوحة <a href="android.html">من هنا</a>. والدروس وأوراق القوانين تفتح من أي متصفح.',
+  devl='على الآيفون والآيباد وجوالات أندرويد. والدروس وأوراق القوانين تفتح من أي متصفح.', kl='للتحصيلي العلمي · آيفون وآيباد وأندرويد'),
+ 'en': dict(btn='Android: join the early test', live='Get it on Google Play', kick='Android · early test',
+  h1='Be one of the first to try Arena 99 on Android', desc='Join the early test of Arena 99, the Tahsili science app, on Android phones.',
+  lead='We are preparing the app for Google Play and need students to try it before everyone else. Joining is free.',
+  s1=('Join the testers group', 'Sign in with the Google account you use in the Play Store on your phone, then tap “Join group”. Members cannot see each other’s names or addresses.', 'Join the group'),
+  s2j=('Come back here once Google approves', 'We will put the download link on this page when Google approves the test version.'),
+  s2t=('Turn on the test and install', 'Open the link with the same account, tap “Become a tester”, then install the app from Google Play.', 'Turn on the test'),
+  s3=('Stay in the test for at least 14 days', 'Practise as usual, and tell us about any mistake from the <a href="support.html">support page</a>. Google asks for this period before the app opens to everyone.'),
+  note='The pack is optional. You do not need to buy anything to take part.',
+  ios='On iPhone or iPad? <a href="{app}">Get the app on the App Store</a>', dev='iPhone and iPad, and an Android early test is open <a href="android.en.html">here</a>. The lessons and formula sheets open in any browser.',
+  devl='iPhone, iPad and Android phones. The lessons and formula sheets open in any browser.', kl='Tahsili science · iPhone, iPad and Android'),
+}
+ACSS = ('.steps{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px;counter-reset:s}.steps .card{counter-increment:s;padding-inline-start:62px;position:relative}'
+        '.steps .card::before{content:counter(s);position:absolute;inset-inline-start:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--teal);font-weight:900;display:grid;place-items:center;line-height:1}'
+        '.steps .b{margin-top:12px}.nar{max-width:640px;margin:0 auto;padding-top:26px}.nar .under{text-align:start;margin-top:16px}')
+
+
+def android_page(lang, header, fonts, BASE, APP, T, CSSV):
+    a = AX[lang]
+    name, alt = ('android.html', 'android.en.html') if lang == 'ar' else ('android.en.html', 'android.html')
+    step = lambda x, href=None: f'<li class="card"><h3>{x[0]}</h3><p>{x[1]}</p>' + (f'<a class="b p" href="{href}">{x[2]}</a>' if href else '') + '</li>'
+    if ANDROID_STAGE == 'live':
+        body = f'<a class="b p" href="{PLAY}">{DROID}{a["live"]}</a>'
+    else:
+        body = '<ol class="steps">' + step(a['s1'], GROUP) + (step(a['s2t'], OPTIN) if ANDROID_STAGE == 'test' else step(a['s2j'])) + step(a['s3']) + f'</ol><p class="under">{a["note"]}</p>'
+    page = f'''<!doctype html>
+<html lang="{lang}" dir="{T[lang]['dir']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{a['h1']}</title><meta name="description" content="{H.escape(a['desc'])}">
+<link rel="canonical" href="{BASE}/{name}"><link rel="alternate" hreflang="ar" href="{BASE}/android.html"><link rel="alternate" hreflang="en" href="{BASE}/android.en.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{T[lang]['brand']}"><meta property="og:title" content="{a['h1']}"><meta property="og:description" content="{H.escape(a['desc'])}"><meta property="og:url" content="{BASE}/{name}">
+<meta property="og:image" content="{BASE}/og-home-{lang}-{HOME_OG}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/landing/icon-180.png">
+{fonts('')}<link rel="stylesheet" href="assets/site/a99.css?v={CSSV}">
+<style>{CSS}{ACSS}</style></head>
+<body>{header(lang, '', alt, '')}<main class="w"><div class="nar"><span class="kick">{a['kick']}</span><h1>{a['h1']}</h1><p class="lead">{a['lead']}</p>
+{body}
+<p class="under">{a['ios'].format(app=APP)}</p></div>
+<footer>{TX[lang]['foot']}</footer></main></body></html>
+'''
+    with open(name, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(page)
 
 
 def build(units, header, fonts, zr, BASE, APP, OGV, T, CSSV):
@@ -186,10 +249,14 @@ def build(units, header, fonts, zr, BASE, APP, OGV, T, CSSV):
         stats = ''.join(f'<div class="stat"><b>{a}</b><span>{b}</span></div>' for a, b in x['st'])
         shots = ''.join(f'<figure class="shot">{shot(n, lang, al)}<figcaption><b>{a}</b><span>{b}</span></figcaption></figure>' for n, a, b, al in x['shots'])
         free, pack = (''.join(f'<li>{y}</li>' for y in x[k]) for k in ('free', 'pack'))
-        faq = ''.join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a, b in x['faq'])
+        dev = AX[lang]['devl' if ANDROID_STAGE == 'live' else 'dev']
+        faq = ''.join(f'<details><summary>{q}</summary><p>{dev if r == "@devices" else r}</p></details>' for q, r in x['faq'])
         foot = ' · '.join(f'<a href="{h}">{a}</a>' for a, h in x['foot_links'])
         share = 'https://wa.me/?text=' + urllib.parse.quote(x['share_text'] + url)
-        get = f'<a class="b p a99-get" href="{APP}">{APPLE}{x["get"]}</a>'
+        a, live = AX[lang], ANDROID_STAGE == 'live'
+        droid = f'<a class="b {"p" if live else "s"}" href="{PLAY if live else ("android.html" if lang == "ar" else "android.en.html")}">{DROID}{a["live"] if live else a["btn"]}</a>'
+        get = f'<div class="gets"><a class="b p a99-get" href="{APP}">{APPLE}{x["get"]}</a>{droid}</div>'
+        android_page(lang, header, fonts, BASE, APP, T, CSSV)
         page = f'''<!doctype html>
 <html lang="{lang}" dir="{T[lang]['dir']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{x['title']}</title><meta name="description" content="{H.escape(x['desc'])}">
@@ -203,7 +270,7 @@ def build(units, header, fonts, zr, BASE, APP, OGV, T, CSSV):
 {fonts('')}<link rel="stylesheet" href="assets/site/a99.css?v={CSSV}">
 <style>{CSS}</style></head>
 <body>{header(lang, '', alt, 'home')}<main class="w">
-<section class="hero"><div class="htx"><span class="kick">{x['kick']}</span><h1>{x['h1']}</h1><p class="lead">{x['lead']}</p>
+<section class="hero"><div class="htx"><span class="kick">{a['kl'] if live else x['kick']}</span><h1>{x['h1']}</h1><p class="lead">{x['lead']}</p>
 {get}<p class="under">{x['under']}</p><p class="site">{x['site']}</p></div>
 {shot('mission', lang, x['hero_alt'], True)}</section>
 <div class="stats">{stats}</div>
