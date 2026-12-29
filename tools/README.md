@@ -22,3 +22,4 @@ Android (Google Play)
 - `ANDROID_STAGE` in `a99_home.py`: `join` (testers group only), `test` (Google approved the closed test: adds the opt-in link), `live` (public: home buttons go to Google Play). Change it, run `a99_site.py`, push. For `live` also set `PLAY_LIVE=true` in `play.html`.
 
 - `a99_two.py`: both store buttons (App Store, Android test) under the title of every lesson and topic page. Run it last, after the others.
+- `a99_demo.mjs`: the live question in the hero and the motion graph on both home pages. Run it after `a99_site.py`, which writes the home pages without them: `A99_APP=<app repo> node tools/a99_demo.mjs`. Question, reasons and tip come from the app's bank; look and movement are in `assets/site/demo.css` and `demo.js` (bump `V` in the script when they change).
