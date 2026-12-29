@@ -106,3 +106,10 @@ html[data-only] .a99ph,html[data-only] main>h1,html[data-only] main>.sub{display
 }
 /* iPhone and iPad: a grid row can be cut between two printed pages there, an inline block cannot */
 @supports (-webkit-touch-callout:none){@media print{.laws{display:block}.law{display:inline-block;width:48.6%;vertical-align:top;margin:0 0 2.6mm 1.2%}}}
+/* a99_two.py: both store buttons under the title */
+.a99two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px;max-width:520px;font-family:Cairo,"Geeza Pro","SF Arabic",system-ui,sans-serif}
+.a99two a{display:flex;align-items:center;gap:9px;min-height:58px;padding:7px 12px;border-radius:14px;background:var(--h-teal,#0F766E);color:var(--h-tealink,#fff)!important;text-decoration:none;line-height:1.35}
+.a99two a+a{background:transparent;color:var(--h-teal,#0F766E)!important;box-shadow:inset 0 0 0 2px var(--h-teal,#0F766E)}
+.a99two svg{width:24px;height:24px;flex:none}.a99two span{min-width:0}.a99two small{display:block;font-size:12px;font-weight:700}.a99two b{display:block;font-size:14.5px;font-weight:900}
+.a99two a:focus-visible{outline:3px solid var(--h-ink,#1C1917);outline-offset:2px}
+@media print{.a99two{display:none}}

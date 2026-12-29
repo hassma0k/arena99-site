@@ -20,3 +20,5 @@ Link-preview images are `og-lessons|laws-ar|en-2026-12.jpg` and `og-home-ar|en-2
 
 Android (Google Play)
 - `ANDROID_STAGE` in `a99_home.py`: `join` (testers group only), `test` (Google approved the closed test: adds the opt-in link), `live` (public: home buttons go to Google Play). Change it, run `a99_site.py`, push. For `live` also set `PLAY_LIVE=true` in `play.html`.
+
+- `a99_two.py`: both store buttons (App Store, Android test) under the title of every lesson and topic page. Run it last, after the others.
