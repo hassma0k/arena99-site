@@ -107,6 +107,7 @@ TX = {
   study_h='ذاكر هنا في الموقع مجانًا', study_sub='كل درس: الفكرة، ثم القانون ومعنى كل رمز، ثم أمثلة محلولة وأخطاء شائعة. مرتبة على وحدات كتبك.',
   units='وحدة', lessons='درسًا', all='كل وحدات {s}',
   laws_h='أوراق القوانين: 666 قانونًا', laws_p='بطاقات مرتبة حسب المادة والوحدة. اطبعها أو احفظها PDF بالرموز التي تختارها.', laws_b='افتح أوراق القوانين',
+  dare_h='تحدَّ صديقك بنفس الأسئلة', dare_p='العب جولة في التطبيق، ثم أرسل الأسئلة نفسها لصديقك برابط واحد، وقارنوا النتيجة. مجانًا.', dare_b='حمّل التطبيق',
   share_h='أرسل الموقع لزملائك', share_p='الدروس والقوانين مجانية للجميع.', share_b='أرسل عبر واتساب',
   share_text='دروس وقوانين التحصيلي العلمي مجانًا، مرتبة على وحدات الكتب: ',
   faq_h='أسئلة شائعة', faq=[
@@ -144,6 +145,7 @@ TX = {
   study_h='Study here on the site for free', study_sub='Each lesson: the idea, then the law with every symbol, then worked examples and common mistakes. Sorted by the units of your books.',
   units='units', lessons='lessons', all='All {s} units',
   laws_h='Formula sheets: 666 laws', laws_p='Cards sorted by subject and unit. Print them or save them as a PDF.', laws_b='Open the formula sheets',
+  dare_h='Challenge a friend with the same questions', dare_p='Play a round in the app, then send your friend the very same questions with one link and compare results. Free.', dare_b='Get the app',
   share_h='Send the site to your classmates', share_p='The lessons and laws are free for everyone.', share_b='Send on WhatsApp',
   share_text='Free Tahsili science lessons and formula sheets, sorted by the units of the books: ',
   faq_h='Questions', faq=[
@@ -280,9 +282,10 @@ def build(units, header, fonts, zr, BASE, APP, OGV, T, CSSV):
 <h2>{x['plan_h']}</h2><div class="two"><div class="card free"><h3>{x['free_h']}</h3><ul>{free}</ul></div><div class="card"><h3>{x['pack_h']}</h3><ul>{pack}</ul></div></div>
 <h2 id="study">{x['study_h']}</h2><p class="h2sub">{x['study_sub']}</p><div class="subjects">{''.join(cards)}</div>
 <div class="card row"><div><h3>{x['laws_h']}</h3><p>{x['laws_p']}</p></div><a class="b s" href="lessons/{lang}/laws.html">{x['laws_b']}</a></div>
+<div class="card row"><div><h3>{x['dare_h']}</h3><p>{x['dare_p']}</p></div><a class="b s" href="#get">{x['dare_b']}</a></div>
 <div class="card row"><div><h3>{x['share_h']}</h3><p>{x['share_p']}</p></div><a class="b s" href="{share}">{x['share_b']}</a></div>
 <section class="faq"><h2>{x['faq_h']}</h2>{faq}</section>
-<section class="end"><h2>{x['end_h']}</h2>{get}<p class="under">{x['under']}</p></section>
+<section class="end" id="get"><h2>{x['end_h']}</h2>{get}<p class="under">{x['under']}</p></section>
 <footer>{foot}<br>{x['foot']}</footer>
 </main></body></html>
 '''
