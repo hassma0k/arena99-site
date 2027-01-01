@@ -36,10 +36,10 @@ figure svg text{paint-order:stroke fill;stroke:var(--bg,#fff);stroke-width:3px;s
 svg .am-zr{font-size:1.15em}
 
 /* ===== 3.3 «الرموز والقوانين: عربية | إنجليزية» (tools/a99_notation.mjs) =====
-   .nA = Arabic notation, .nL = Latin notation; one attribute on <html> picks one. Without JavaScript: Arabic. */
-.nL{display:none}
-html[data-m=en] .nL{display:inline}
-html[data-m=en] .nA{display:none}
+   .nA = Arabic notation, .nL = Latin notation; one attribute on <html> picks one. English symbols are the default, as in the school books (also without JavaScript). */
+.nA{display:none}
+html[data-m=ar] .nA{display:inline}
+html[data-m=ar] .nL{display:none}
 :root{--lm:rgba(15,118,110,.075)}
 @media (prefers-color-scheme:dark){:root{--lm:rgba(91,189,173,.13)}}
 .a99-glue,.lm-num{white-space:nowrap}
@@ -47,13 +47,16 @@ html[data-m=en] .nA{display:none}
 .lm-num{unicode-bidi:isolate}
 [lang=ar] .a99-m:not(.lm-block){overflow:visible}
 .a99-am .am-idx{font-size:.6em;align-self:flex-start}
-html[data-m=en] .a99-m.lm-chip{background:var(--lm);border-radius:.4em;padding:.02em .45em;margin:.08em .18em}
+html:not([data-m=ar]) .a99-m.lm-chip{background:var(--lm);border-radius:.4em;padding:.02em .45em;margin:.08em .18em}
 /* a long formula: centred on its own line, wrapping only between its terms */
 .a99-m.lm-block,.a99-am.am-own,.a99-own{display:block;width:fit-content;max-width:100%;margin:.45em auto;padding:.3em .8em;border-radius:.55em;background:var(--lm);white-space:normal;text-align:center;line-height:1.9}
 .a99-own>.a99-m.lm-block,.a99-own>.a99-am.am-own{display:inline-block;margin:0;padding:0;background:none;vertical-align:middle}
 .a99-m.lm-block{overflow-x:auto;overflow-y:hidden}
 .lm-part{display:inline-block;white-space:nowrap}
 .a99-m.lm-block .katex,.a99-m.lm-solo,.a99-m.lm-solo .katex{white-space:normal}
+/* English pages: a long formula goes on to a second line, never off the screen */
+html[lang=en] main .a99-m,html[lang=en] main .a99-m .katex,.a99sym .a99-m,.a99sym .a99-m .katex{white-space:normal;line-height:1.7;max-width:100%}html[lang=en] main .a99-m:not(.lm-chip){overflow-x:auto;overflow-y:hidden}
+.nL.a99sym{display:block;margin-top:.35em;text-align:start;font-size:1.05em}html[data-m=ar] .nL.a99sym{display:none}
 .law .f .a99-m.lm-chip,.law .f .a99-m.lm-block{background:none!important}
 /* switch and print button */
 .a99tools{display:none;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 4px}
@@ -61,7 +64,7 @@ html[data-js] .a99tools{display:flex}
 .a99seg{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--h-line);background:var(--h-card);border-radius:14px;padding:3px}
 .a99seg span{font-size:14px;font-weight:800;color:var(--h-mute);padding:0 10px 0 6px;white-space:nowrap}
 .a99seg button,.a99print{font:inherit;font-size:14.5px;font-weight:800;line-height:1.5;cursor:pointer;color:var(--h-ink);background:none;border:0;border-radius:11px;padding:8px 13px;min-height:38px}
-html:not([data-m=en]) .a99seg [data-set-m=ar],html[data-m=en] .a99seg [data-set-m=en]{background:var(--h-teal);color:var(--h-tealink)}
+html[data-m=ar] .a99seg [data-set-m=ar],html:not([data-m=ar]) .a99seg [data-set-m=en]{background:var(--h-teal);color:var(--h-tealink)}
 .a99print{border:1px solid var(--h-line);background:var(--h-card);border-radius:14px;min-height:46px}
 .a99print.one{display:none;min-height:40px;margin:8px 0 0;font-size:14px;color:var(--h-teal)}
 html[data-js] .a99print.one{display:inline-block}

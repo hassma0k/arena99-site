@@ -19,6 +19,9 @@ import a99_site as site  # noqa: E402  (header, fonts, page_css, zr and unit_dat
 BASE, APP, ORDER, CSSV = site.BASE, site.APP, site.ORDER, site.CSSV
 DATE = '2027-01-01'  # the day of the last real change made by this step; change it only with the content
 PLAN = 'guides/jadwal-tahsili/'
+PLAN_EN = 'guides/tahsili-study-plan/'
+# the law to learn by heart each week: number of the law in that week's unit, from 0 (None = no single law fits)
+WEEK_LAW = {'phys': [10, 3, 19, 12, 2, 2, 3, 15, 3, 0, 26], 'math': [20, 5, 8, 3, 23, 12, 20, 10, 13, 5, 2], 'chem': [4, 0, 8, 9, 4, 2, 1, 5, 3, 0, 3]}
 SLUG = {'phys': 'physics', 'math': 'math', 'chem': 'chemistry', 'bio': 'biology'}
 LAW_ORDER = ['phys', 'math', 'chem', 'bio']
 AR = {'phys': 'الفيزياء', 'math': 'الرياضيات', 'chem': 'الكيمياء', 'bio': 'الأحياء'}
@@ -119,8 +122,8 @@ def box(lang, up, plan=True, skip=''):
     if lang == 'ar':
         h, p, name = 'خطة المذاكرة وقوانين كل مادة', 'جدول مذاكرة تحصيلي: 12 أسبوعًا', lambda s: f'قوانين {AR[s]}'
     else:
-        h, p, name = 'Formula sheets by subject', 'Study plan (in Arabic)', lambda s: f'{EN[s].capitalize()} formulas'
-    links = f'<a class="main" href="{up}{PLAN}">{p}</a>' if plan else ''
+        h, p, name = 'Study plan and formula sheets', '12-week Tahsili study plan', lambda s: f'{EN[s].capitalize()} formulas'
+    links = f'<a class="main" href="{up}{PLAN if lang == 'ar' else PLAN_EN}">{p}</a>' if plan else ''
     links += ''.join(f'<a href="{up}lessons/{lang}/laws-{SLUG[s]}.html">{name(s)}</a>' for s in LAW_ORDER if s != skip)
     return mark('links', BOX_CSS + f'<nav class="seobox" aria-label="{h}"><b>{h}</b><div>{links}</div></nav>')
 
@@ -178,26 +181,26 @@ def span_end(t, start):
     raise ValueError('unclosed span')
 
 
-def split_latin(t):
-    """Take the Latin formulas out of an Arabic sheet: most of its weight, and hidden until the reader asks."""
+def split_arabic(t):
+    """Take the formulas in Arabic symbols out of an Arabic sheet: hidden until the reader asks for them."""
     parts, out, last = [], [], 0
-    open_tag = '<span class="nL">'
+    open_tag = '<span class="nA">'
     i = t.find(open_tag)
     while i >= 0:
         end = span_end(t, i)
-        out.append(t[last:i] + f'<span class="nL" data-i="{len(parts)}"></span>')
+        out.append(t[last:i] + f'<span class="nA" data-i="{len(parts)}"></span>')
         parts.append(t[i + len(open_tag):end - len('</span>')])
         last = end
         i = t.find(open_tag, end)
     return ''.join(out) + t[last:], parts
 
 
-LAZY = ("<style>html[data-m=en] main.lz .nA{display:inline}</style><script>(function(d){var m=document.querySelector('main.lz'),p;"
+LAZY = ("<style>html[data-m=ar] main.lz .nL{display:inline}</style><script>(function(d){var m=document.querySelector('main.lz'),p;"
         "function load(){p=p||fetch('FILE').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){"
-        "m.querySelectorAll('.nL[data-i]').forEach(function(e){e.innerHTML=a[e.getAttribute('data-i')]});m.classList.remove('lz')})"
+        "m.querySelectorAll('.nA[data-i]').forEach(function(e){e.innerHTML=a[e.getAttribute('data-i')]});m.classList.remove('lz')})"
         ".catch(function(){p=null})}"
-        "if(d.getAttribute('data-m')==='en')load();"
-        "document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-set-m=en]'))load()})"
+        "if(d.getAttribute('data-m')==='ar')load();"
+        "document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-set-m=ar]'))load()})"
         "})(document.documentElement)</script>")
 
 LAW_FIX = '.law .sub{color:var(--ink2)}'  # grey on the grey card was 4.36:1
@@ -265,12 +268,12 @@ def law_pages(lang, names):
         t = head(t, title, desc, pair, ld(crumbs(('دروس التحصيلي' if ar else 'Tahsili lessons', f'{BASE}/lessons/index.{lang}.html'),
                                                  ('القوانين' if ar else 'Formula sheets', hub_url), (h1, url)),
                                           article(lang, title, desc, url)))
-        latin = f'lessons/{lang}/laws-{slug}.latin.json'
+        arabic = f'lessons/{lang}/laws-{slug}.arabic.json'
         if ar:
-            t, parts = split_latin(t)
-            save(latin, json.dumps(parts, ensure_ascii=False, separators=(',', ':')))
+            t, parts = split_arabic(t)
+            save(arabic, json.dumps(parts, ensure_ascii=False, separators=(',', ':')))
             t = t.replace('<main class="a99laws">', '<main class="a99laws lz">', 1)
-            t = t.replace('</main>', mark('lazy', LAZY.replace('FILE', os.path.basename(latin))) + '</main>', 1)
+            t = t.replace('</main>', mark('lazy', LAZY.replace('FILE', os.path.basename(arabic))) + '</main>', 1)
         save(f'lessons/{lang}/{file}', site.zr(t))
     return total
 
@@ -308,13 +311,14 @@ th.w{width:11%}th.c{width:9%}td a{font-weight:700;text-decoration:none;display:i
 .days{padding-inline-start:22px}.days li{margin:6px 0}
 details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:8px 0}summary{cursor:pointer;font-weight:800;padding:12px 16px}details p{margin:0;padding:0 16px 14px;color:var(--ink2)}
 .end{background:var(--soft);border-radius:20px;padding:18px;margin-top:34px;text-align:center}.end h2{margin-top:0}.end .acts{justify-content:center}
+.ln{display:block;font-weight:700}.lf{display:block;text-align:center;padding:6px 0 4px;overflow-x:auto;overflow-y:hidden;font-size:1.1em;unicode-bidi:isolate}.wl{margin:10px 0}
 footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:30px}footer a{color:var(--muted)}
 .sheet-foot{display:none}
 @media screen and (max-width:640px){
 table,tbody,tr,td,tbody th{display:block;width:100%}thead{display:none}table{background:none}
 tr{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
 th,td{border:0;border-top:1px solid var(--line)}tbody th{border-top:0;background:var(--soft)}
-td::before{content:attr(data-l) ": ";font-weight:900;color:var(--muted)}}
+td::before{content:attr(data-l) ": ";font-weight:900;color:var(--muted)}.wl td::before{display:block;content:attr(data-l);font-size:13px}.wl .lf{font-size:1.2em}}
 @page{size:A4;margin:9mm}
 @page :first{@bottom-right{content:none}@bottom-left{content:none}}
 @media print{
@@ -326,6 +330,29 @@ table{font-size:9pt;line-height:1.4}th,td{padding:1mm 1.6mm}td a{color:inherit;p
 .days{margin:0}.days li{margin:0}.sheet-foot{display:block;font-size:8pt;margin-top:3mm;border-top:1px solid #bbb;padding-top:1.5mm}
 }
 """
+
+
+def week_laws(units, lang):
+    """A table «law of the week»: name on one line, the formula in English symbols alone on the next, always left to right."""
+    ar = lang == 'ar'
+    cols = ['phys', 'math', 'chem']
+    rows = []
+    for w in range(11):
+        cells = []
+        for s in cols:
+            u = units[s][w][0]
+            law = read(f'lessons/{lang}/{u}.html').split('<div class="law">')[1 + WEEK_LAW[s][w]]
+            name = plain(re.search(r'<b>(.*?)</b>', law, re.S).group(1))
+            sym = re.search(r'<!--sym-->(.*?)<!--/sym-->', law, re.S)
+            start = law.index('<span class="f">')
+            body = sym.group(1) if sym else law[start + len('<span class="f">'):span_end(law, start) - len('</span>')]
+            islands = re.findall(r'<bdi dir="ltr" class="a99-m[^"]*">.*?</bdi>', body, re.S) if sym or ar else [body]
+            assert islands and '<' in islands[0], (u, name)
+            first = re.sub(r'class="a99-m[^"]*"', 'class="a99-m"', islands[0])
+            cells.append(f'<td data-l="{(AR if ar else EN)[s] if ar else EN[s].capitalize()}"><span class="ln">{html.escape(name, quote=False)}</span><span class="lf" dir="ltr">{first}</span></td>')
+        rows.append(f'<tr><th scope="row">{"الأسبوع" if ar else "Week"} {w + 1}</th>{"".join(cells)}</tr>')
+    heads = ''.join(f'<th scope="col">{AR[s] if ar else EN[s].capitalize()}</th>' for s in cols)
+    return f'<table class="wl"><thead><tr><th class="w" scope="col">{"الأسبوع" if ar else "Week"}</th>{heads}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
 
 
 def plan_page(units, lessons, laws):
@@ -383,6 +410,10 @@ def plan_page(units, lessons, laws):
 <li><b>5 دقائق:</b> اقرأ سبب كل خطأ، واكتبه بكلماتك في سطر واحد.</li></ol>
 <p class="sheet-foot">ساحة 99 · <bdi dir="ltr">{BASE.split('//')[1]}/{PLAN}</bdi> · تابع الموعد الرسمي في موقع هيئة تقويم التعليم والتدريب: etec.gov.sa</p>
 </div>
+<h2>قانون الأسبوع: احفظ واحدًا من كل مادة</h2>
+<p>الرموز هنا بالإنجليزية كما في كتابك، والشرح بالعربية. غطِّ القانون، واكتبه من ذاكرتك، ثم اكشفه. وبقية القوانين مع معنى كل رمز في أوراق القوانين: {laws_links}.</p>
+{week_laws(units, 'ar')}
+<h2>كيف توزّع أيام الأسبوع؟</h2>
 <p>دوّر بين المواد: يوم للفيزياء، ويوم للرياضيات، ويوم للكيمياء، ويوم للأحياء، ثم يومان للمادة الأضعف عندك. واليوم السابع راحة أو مراجعة لما كتبته من أخطاء.</p>
 <p>ولنكن صادقين: في كل أسبوع من {min(per_week[:11])} إلى {max(per_week[:11])} درسًا (في الأسابيع الأحد عشر الأولى)، والنصف ساعة لا تكملها كلها. خصص جلستين أطول في إجازة نهاية الأسبوع، واقرأ فيهما «الخلاصة» في آخر كل درس باقٍ. ما تتقنه منها تجاوزه، وما تتعثر فيه اقرأ درسه كاملًا.</p>
 <h2>كيف أذاكر تحصيلي دون أن أنسى؟</h2>
@@ -408,7 +439,7 @@ def plan_page(units, lessons, laws):
 <div class="acts"><a class="btn a99-get" href="{app}">حمّل التطبيق من App Store</a><a class="btn alt" href="../../android.html">أندرويد: انضم للتجربة</a></div></section>
 <footer><a href="../../lessons/index.ar.html">كل الدروس</a> · <a href="../../lessons/ar/laws.html">أوراق القوانين</a> · ساحة 99 · تدريب مستقل غير تابع لأي جهة رسمية</footer>
 </main>"""
-    header = site.header('ar', '../../', '../../index.en.html', '').replace(f'href="{APP}"', f'href="{app}"')
+    header = site.header('ar', '../../', '../tahsili-study-plan/', '').replace(f'href="{APP}"', f'href="{app}"')
     data = ld(crumbs(('ساحة 99', BASE + '/'), ('جدول مذاكرة تحصيلي', url)), article('ar', title, desc, url))
     page = f"""<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -418,12 +449,102 @@ def plan_page(units, lessons, laws):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/og-lessons-ar-{site.OGV}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/landing/icon-180.png">
+<link rel="alternate" hreflang="ar" href="{BASE}/{PLAN}"><link rel="alternate" hreflang="en" href="{BASE}/{PLAN_EN}"><link rel="alternate" hreflang="x-default" href="{BASE}/{PLAN}">
+<link rel="stylesheet" href="../../lessons/katex/katex.min.css">
 {site.fonts('../../')}<link rel="stylesheet" href="../../assets/site/a99.css?v={CSSV}">
 <style>{PLAN_CSS}</style>{data}</head>
 <body>{header}{body}<script src="/from.js" defer></script>
 </body></html>
 """
     save(f'{PLAN}index.html', site.zr(page))
+
+
+def plan_page_en(units, lessons, laws):
+    """The same plan for students who take the test in English."""
+    url = f'{BASE}/{PLAN_EN}'
+    title = 'Tahsili study plan: 12 weeks for the science test, in English'
+    cols = ['phys', 'math', 'chem', 'bio']
+    n_units = sum(len(units[s]) for s in cols)
+    desc = f'A free 12-week Tahsili study plan in English: {n_units} units of physics, maths, chemistry and biology, with one law to learn each week. Print it.'
+    link = lambda u, name: f'<a href="../../lessons/en/{u}.html">{html.escape(name, quote=False)}</a>'
+    N = {s: EN[s].capitalize() for s in cols}
+    rows = []
+    for w in range(12):
+        cells, count = [], 0
+        for s in cols:
+            if w < len(units[s]):
+                u, name, c, _ = units[s][w]
+                count += c
+                cell = link(u, name)
+            else:
+                cell = f'Review the <a href="../../lessons/en/laws-{SLUG[s]}.html">{EN[s]} laws</a> and your mistakes'
+            cells.append(f'<td data-l="{N[s]}">{cell}</td>')
+        rows.append(f'<tr><th scope="row">Week {w + 1}</th>{"".join(cells)}<td data-l="Lessons">{count}</td></tr>')
+    table = ('<table><thead><tr><th class="w" scope="col">Week</th>' + ''.join(f'<th scope="col">{N[s]}</th>' for s in cols) +
+             '<th class="c" scope="col">Lessons</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>')
+    late = ''.join(f'<li><b>Day {i}, {EN[s]}:</b> {", ".join(link(u, n) for u, n, _, top in units[s] if top)}.</li>' for i, s in enumerate(cols, 1))
+    sheets = ', '.join(f'<a href="../../lessons/en/laws-{SLUG[s]}.html">{EN[s]}</a>' for s in cols)
+    app = store('guide-plan-en')
+    faq = [
+        ('When should I start?', 'Thirteen weeks before your test if you can: 12 weeks for the plan and one to review. With less time, join two weeks into one and start with the units marked as most important.'),
+        ('Is 30 minutes a day enough?', 'It is the minimum that keeps you going, not everything you need. Finish the rest of the week’s lessons in two longer sessions at the weekend.'),
+        ('I missed a week. What now?', 'Do not start again. Carry on with this week, and read only the summary and the laws of the week you missed.'),
+        ('I study in English but my friends study in Arabic. Can we use the same plan?', 'Yes. The Arabic plan has the same weeks and the same units, and its formulas use the same English symbols. Tap العربية at the top.'),
+        ('Do I need the app?', f'No. The {lessons} lessons and {laws} laws are free on this site. The app is for practice: 2,536 questions, with the reason behind every wrong choice. Practice without a limit is free.'),
+        ('When is the test?', f'Check the official date, and the language you can take the test in, on the <a href="{ETEC}">Education and Training Evaluation Commission site</a>.'),
+    ]
+    faq_html = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)
+    body = f"""<main>
+<div class="sheet">
+<h1>Tahsili study plan: 12 weeks, and you always know what to study today</h1>
+<p>{n_units} units of physics, maths, chemistry and biology over 12 weeks. Every box opens its lesson, in English. If your classmates seem far ahead, do not measure yourself against them. Compare this week with your last one.</p>
+</div>
+<p class="note">We print no registration or test dates here. Take the official date from the <a href="{ETEC}">Education and Training Evaluation Commission</a>, count back 13 weeks, and that is your first day.</p>
+<div class="acts"><button type="button" class="btn" onclick="print()">Print the plan (one A4 page)</button><a class="btn alt a99-get" href="{app}">Get Arena 99 for iPhone</a></div>
+<div class="sheet">
+<h2>The 12 weeks</h2>
+{table}
+<h2>Every day: 30 minutes</h2>
+<ol class="days"><li><b>10 minutes:</b> one lesson from this week’s units. The idea, then the law, then the common mistakes.</li>
+<li><b>15 minutes:</b> 10 questions on the same unit in the Arena 99 app.</li>
+<li><b>5 minutes:</b> read why each wrong answer was wrong, and write it in one line in your own words.</li></ol>
+<p class="sheet-foot">Arena 99 · {BASE.split('//')[1]}/{PLAN_EN} · Official date: etec.gov.sa</p>
+</div>
+<h2>Law of the week: learn one from each subject</h2>
+<p>Cover the law, write it from memory, then check. All the others, with the meaning of every symbol, are on the formula sheets: {sheets}.</p>
+{week_laws(units, 'en')}
+<h2>How to spread the week</h2>
+<p>Give each subject a day, then two days to your weakest one. On the seventh day rest, or go over the mistakes you wrote down. Do not end a day without questions: reading makes you feel you understand, and a question shows whether you do.</p>
+<h2>Only one week left?</h2>
+<p>You will not cover everything, and that is fine. Start with the units we mark as most important:</p>
+<ol class="days">{late}<li><b>Day 5:</b> the four formula sheets. Mark what you cannot remember.</li>
+<li><b>Day 6:</b> mixed questions against the clock, then the reason behind each mistake.</li>
+<li><b>Day 7:</b> only the laws you marked and your own mistakes. Then sleep early.</li></ol>
+<p>No plan can promise a score. What it gives you is this: when you sit down to study, you no longer lose time asking where to begin.</p>
+<h2>Questions</h2>
+{faq_html}
+<section class="end"><h2>Start your first week now</h2><p>Open Arena 99 on your iPhone and begin with 4 questions. Practice is free, and every wrong choice comes with its reason. The app works in English and Arabic.</p>
+<div class="acts"><a class="btn a99-get" href="{app}">Get the app on the App Store</a><a class="btn alt" href="../../android.en.html">Android: join the test</a></div></section>
+<footer><a href="../../lessons/index.en.html">All lessons</a> · <a href="../../lessons/en/laws.html">Formula sheets</a> · Arena 99 · Independent practice, not connected to any official body</footer>
+</main>"""
+    header = site.header('en', '../../', '../jadwal-tahsili/', '').replace(f'href="{APP}"', f'href="{app}"')
+    data = ld(crumbs(('Arena 99', BASE + '/index.en.html'), ('Tahsili study plan', url)), article('en', title, desc, url))
+    page = f"""<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="{url}">{BANNER}
+<meta property="og:type" content="article"><meta property="og:site_name" content="Arena 99"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/og-lessons-en-{site.OGV}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/landing/icon-180.png">
+<link rel="alternate" hreflang="ar" href="{BASE}/{PLAN}"><link rel="alternate" hreflang="en" href="{BASE}/{PLAN_EN}"><link rel="alternate" hreflang="x-default" href="{BASE}/{PLAN}">
+<link rel="stylesheet" href="../../lessons/katex/katex.min.css">
+{site.fonts('../../')}<link rel="stylesheet" href="../../assets/site/a99.css?v={CSSV}">
+<style>{PLAN_CSS}</style>{data}</head>
+<body>{header}{body}<script src="/from.js" defer></script>
+</body></html>
+"""
+    save(f'{PLAN_EN}index.html', page)
 
 
 # ---------------------------------------------------------------- home, topics, sitemap
@@ -462,7 +583,7 @@ def topics():
 
 
 def sitemap():
-    new = [PLAN] + [f'lessons/{lang}/laws-{SLUG[s]}.html' for lang in ('ar', 'en') for s in LAW_ORDER]
+    new = [PLAN, PLAN_EN] + [f'lessons/{lang}/laws-{SLUG[s]}.html' for lang in ('ar', 'en') for s in LAW_ORDER]
     t = read('sitemap.xml')
     t = re.sub(r'\s*<!-- guides -->.*?<!-- /guides -->', '', t, flags=re.S)
     # pages this step changes get its date; the others keep theirs
@@ -486,6 +607,7 @@ def main():
         hub_page(lang, total)
         home(lang)
     plan_page(units, lessons, total)
+    plan_page_en({s: data[s]['en'] for s in ORDER}, lessons, total)
     topics()
     sitemap()
     print(f'ok: {lessons} lessons, {total} laws')

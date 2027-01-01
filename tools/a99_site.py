@@ -18,7 +18,7 @@ import os, re, glob, html, subprocess, sys
 
 BASE = 'https://hassma0k.github.io/arena99-site'
 APP = 'https://apps.apple.com/sa/app/id6809119944'
-CSSV = '20261223a'  # bump whenever assets/site/a99.css or a99.js changes, so phones load the new file
+CSSV = '20270101a'  # bump whenever assets/site/a99.css or a99.js changes, so phones load the new file
 OGV = '2026-12'  # bump to refresh WhatsApp's cached previews
 
 SUBJ = {
@@ -82,7 +82,7 @@ SITE_ADDR = BASE.split('//', 1)[1]
 # runs before the first paint, so the page never shows one notation and then the other
 NOTATION_JS = ("<script>(function(d,m){d.setAttribute('data-js','');try{m=new URLSearchParams(location.search).get('m');"
                "if(m==='en'||m==='ar')localStorage.setItem('a99-math',m);else m=localStorage.getItem('a99-math')}catch(e){}"
-               "if(m==='en')d.setAttribute('data-m','en')})(document.documentElement)</script>")
+               "d.setAttribute('data-m',m==='ar'?'ar':'en')})(document.documentElement)</script>")
 PRINT_L = {'ar': 'اطبع أو احفظ PDF', 'en': 'Print or save as PDF'}
 
 
@@ -90,8 +90,8 @@ def tools(lang):
     seg = ''
     if lang == 'ar':
         seg = ('<div class="a99seg" role="group" aria-label="الرموز والقوانين"><span>الرموز والقوانين</span>'
-               '<button type="button" data-set-m="ar" aria-pressed="true">عربية</button>'
-               '<button type="button" data-set-m="en" aria-pressed="false">إنجليزية</button></div>')
+               '<button type="button" data-set-m="en" aria-pressed="true">إنجليزية</button>'
+               '<button type="button" data-set-m="ar" aria-pressed="false">عربية</button></div>')
     return mark('tools', f'<div class="a99tools">{seg}<button type="button" class="a99print" data-print="">{PRINT_L[lang]}</button></div>')
 
 

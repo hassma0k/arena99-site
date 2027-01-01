@@ -14,7 +14,7 @@ const APP = [process.env.A99_APP, join(ROOT, '..', 'Arena99'), join(ROOT, '..', 
 if (!APP) throw new Error('set A99_APP to the app repo');
 const { motionV, motionX, fmt } = await import(pathToFileURL(join(APP, 'src/tahsili/lab/model.ts')).href);
 const ID = 't-phys-u01-022';
-const V = '20261229b';
+const V = '20270101a';
 const q = JSON.parse(readFileSync(join(APP, 'src/data/tahsili/phys/u01.json'), 'utf8')).find((x) => x.id === ID);
 const nums = (s) => [...s.matchAll(/\$(\d[\d.]*)/g)].map((m) => +m[1]);
 const [V0, A, T] = nums(q.ar.q);
@@ -26,7 +26,13 @@ for (const l of ['ar', 'en']) {
 
 /* ---------- the bank's formulas as plain HTML ---------- */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const mathAr = (m) => `<span class="m" dir="rtl">${esc(m).replace(/\\,/g, '\u00a0').replace(/\\times/g, '×').replace(/\^\{(\d)\}/g, '<sup>$1</sup>').replace(/_\{(\d)\}/g, '<sub>$1</sub>').replace(/(^|[^\u0621-\u064a])ز(?![\u0621-\u064a])/g, '$1<span class="am-zr">ز</span>')}</span>`;
+// Arabic words, English symbols and units, as in the school books: «ع = 5 + 2 × 3 = 11 م/ث» → «v = 5 + 2 × 3 = 11 m/s»
+const LATIN = { ع: 'v', ت: 'a', ز: 't', ث: '\\mathrm{s}' };
+const mathAr = (m) => {
+  const e = m.replace(/م\/ث/g, '\\mathrm{m/s}').replace(/[عتزث]/g, (x) => LATIN[x]);
+  if (/[\u0621-\u064a]/.test(e)) throw new Error('no English symbol for: ' + m);
+  return mathEn(e);
+};
 const mathEn = (m) => `<span class="m la" dir="ltr">${esc(m).replace(/\\mathrm\{((?:[^{}]|\{[^}]*\})*)\}/g, (_, u) => `\u0001${u}\u0002`).replace(/\\,/g, '\u00a0').replace(/\\times/g, '×').replace(/\^\{?(\d)\}?/g, '<sup>$1</sup>').replace(/_(\d)/g, '<sub>$1</sub>').replace(/\u0001([^\u0002]*)\u0002|(?<![<\/a-z&])\b([avt])\b/g, (_, u, v) => u ?? `<i>${v}</i>`)}</span>`;
 const text = (s, l) => {
   const out = s.split('$').map((p, i) => (i % 2 ? (l === 'ar' ? mathAr : mathEn)(p) : esc(p))).join('');
@@ -38,7 +44,7 @@ const X = {
   ar: { file: 'index.html', title: 'جرّب سؤالاً من التطبيق', eg: 'مثال', letters: ['أ', 'ب', 'ج', 'د'], subj: 'فيزياء', pick: 'اختر إجابة',
     why: 'ليش هذا الخيار خطأ؟', you: (x) => `اخترت ${x}:`, right: 'الإجابة الصحيحة', ok: '✓ صحيح', trap: 'الفخ الشائع', watch: (x) => `انتبه من الخيار ${x}:`, end: 'هذا ما تراه بعد كل سؤال.',
     pause: 'إيقاف مؤقت', play: 'تشغيل', replay: 'إعادة', reset: 'من جديد',
-    lab: 'منحنيات الحركة', labp: 'السؤال نفسه في المختبر: اسحب الزمن وشاهد السرعة تتغير.', time: 'الزمن', tsym: '<span class="am-zr">ز</span>', vlab: 'ع (م/ث)', tlab: 'ز (ث)', ms: 'م/ث', s: 'ث', v: 'ع' },
+    lab: 'منحنيات الحركة', labp: 'السؤال نفسه في المختبر: اسحب الزمن وشاهد السرعة تتغير.', time: 'الزمن', tsym: '<bdi dir="ltr"><i>t</i></bdi>', vlab: 'v (m/s)', tlab: 't (s)', ms: 'm/s', s: 's', v: '<i>v</i>' },
   en: { file: 'index.en.html', title: 'Try a question from the app', eg: 'Example', letters: ['A', 'B', 'C', 'D'], subj: 'Physics', pick: 'Pick an answer',
     why: 'Why this choice is wrong', you: (x) => `You picked ${x}:`, right: 'Correct answer', ok: '✓ Correct', trap: 'The common trap', watch: (x) => `Watch out for option ${x}:`, end: 'This is what you see after every question.',
     pause: 'Pause', play: 'Play', replay: 'Replay', reset: 'Again',
@@ -58,7 +64,7 @@ function graph(l) {
   for (let v = 0; v <= VMAX; v += 5) s += `<path class="g" d="M${L} ${gy(v)}H${R}"/><text x="${L - 6}" y="${gy(v) + 4}" text-anchor="end">${v}</text>`;
   for (let t = 0; t <= TMAX; t++) s += `<path class="g" d="M${gx(t)} ${TOP}V${BOT}"/><text x="${gx(t)}" y="${BOT + 16}" text-anchor="middle">${t}</text>`;
   return `<!--a99:lab--><div class="card a99lab" id="a99lab" data-k="${[V0, A, TMAX, VMAX, L, R, TOP, BOT].join()}"><div class="lt"><h3>${x.lab}</h3><p>${x.labp}</p><p class="law" id="a99law">${law(l, T)}</p>
-<label for="a99t"><span>${x.time} ${x.tsym}</span><output id="a99to"><bdi>${T}</bdi> ${x.s}</output></label><input id="a99t" type="range" min="0" max="${TMAX}" step="0.1" value="${T}" dir="ltr" style="--p:${T / TMAX}"></div>
+<label for="a99t"><span>${x.time} ${x.tsym}</span><output id="a99to"><bdi dir="ltr"><b>${T}</b> ${x.s}</bdi></output></label><input id="a99t" type="range" min="0" max="${TMAX}" step="0.1" value="${T}" dir="ltr" style="--p:${T / TMAX}"></div>
 <svg viewBox="0 0 360 186" direction="ltr" role="img" aria-label="${l === 'ar' ? 'منحنى السرعة مع الزمن' : 'Velocity against time'}">${s}<path class="ax" d="M${L} ${TOP}V${BOT}H${R}"/><path class="ar" d="${area(T)}"/><path class="ln" d="M${gx(0)} ${gy(V0)}L${gx(TMAX)} ${gy(motionV(V0, A, TMAX))}"/><path class="cu" d="M${gx(T)} ${TOP}V${BOT}"/><circle class="dt" cx="${gx(T)}" cy="${gy(motionV(V0, A, T))}" r="6"/><text class="k" x="${L + 5}" y="15">${x.vlab}</text><text class="k" x="${R}" y="182" text-anchor="end">${x.tlab}</text></svg></div><!--a99:/lab-->`;
 }
 

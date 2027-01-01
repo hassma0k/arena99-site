@@ -90,7 +90,7 @@
   }
 
   function graph() {
-    var lab = $('a99lab'), r = $('a99t'), out = $('a99to').firstElementChild, lt = $('a99lt'), lv = $('a99lv');
+    var lab = $('a99lab'), r = $('a99t'), out = $('a99to').querySelector('b'), lt = $('a99lt'), lv = $('a99lv');
     var k = lab.dataset.k.split(',').map(Number), V0 = k[0], A = k[1], TM = k[2], VM = k[3], L = k[4], R = k[5], TOP = k[6], BOT = k[7];
     var x = function (t) { return L + (t / TM) * (R - L); }, y = function (v) { return BOT - (v / VM) * (BOT - TOP); };
     var fill = lab.querySelector('.ar'), cut = lab.querySelector('.cu'), dot = lab.querySelector('.dt');
