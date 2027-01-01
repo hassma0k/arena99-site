@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.9c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6 0 0-2.5-1-2.5-3.8zM14.1 6.1c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.5 2.8-1.3z"/></svg>'
 ANDROID = re.search(r'href="android\.html">(<svg.*?</svg>)', (ROOT / 'index.html').read_text(encoding='utf-8'), re.S).group(1)
-T = {'ar': ('للآيفون والآيباد', 'حمّل من App Store', 'نسخة تجريبية مجانية', 'جرّبه على أندرويد', 'android.html'),
-     'en': ('iPhone and iPad', 'Download on the App Store', 'Free test version', 'Try it on Android', 'android.en.html')}
+T = {'ar': ('للآيفون والآيباد', 'حمّل من App Store', 'نسخة تجريبية مجانية', 'أندرويد: انضم للتجربة', 'android.html'),
+     'en': ('iPhone and iPad', 'Download on the App Store', 'Free test version', 'Android: join the test', 'android.en.html')}
 CSS = """
 /* a99_two.py: both store buttons under the title */
 .a99two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px;max-width:520px;font-family:Cairo,"Geeza Pro","SF Arabic",system-ui,sans-serif}

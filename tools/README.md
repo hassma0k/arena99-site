@@ -23,3 +23,7 @@ Android (Google Play)
 
 - `a99_two.py`: both store buttons (App Store, Android test) under the title of every lesson and topic page. Run it last, after the others.
 - `a99_demo.mjs`: the live question in the hero and the motion graph on both home pages. Run it after `a99_site.py`, which writes the home pages without them: `A99_APP=<app repo> node tools/a99_demo.mjs`. Question, reasons and tip come from the app's bank; look and movement are in `assets/site/demo.css` and `demo.js` (bump `V` in the script when they change).
+
+Search (a99_seo.py)
+- Run after the generator and a99_two.py: `python3 tools/a99_seo.py`, then `node ../hassma0k.github.io/tools/store-tags.mjs .` for the campaign tags the generator drops. It sets titles, descriptions, hreflang and JSON-LD, builds the four `laws-<subject>.html` pages (and their `.latin.json`) and `guides/jadwal-tahsili/`, adds the links to them, and lists them in `sitemap.xml`. Safe to run again. Change `DATE` in it only when content really changes.
+- Careful: the home pages in the repo have parts that `a99_home.py` does not write (the two-button row and the Android steps). Check `git diff index.html` after a full regeneration.
